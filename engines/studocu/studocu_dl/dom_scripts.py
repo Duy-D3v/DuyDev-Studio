@@ -100,17 +100,37 @@ JS_INIT_CAPTURE = """
 
     // 5. Đóng gói thành section chuẩn A4 với tốc độ tối đa (cloneNode + scoped container)
     window.__std_buildA4Sheet = function(pageRoot, index) {
+        // Thay thế ảnh mờ bằng bg sạch TRƯỚC KHI xóa paywall overlays để không làm mất ảnh nền
+        try {
+            if (window.__STD_BASE_URL__ && window.__STD_QUERY__) {
+                pageRoot.querySelectorAll('img').forEach(img => {
+                    const src = img.getAttribute('src') || img.src || '';
+                    if (src.includes('blurred') || src.includes('blur') || !src) {
+                        img.src = window.__STD_BASE_URL__ + 'bg' + (index + 1) + '.png' + window.__STD_QUERY__;
+                        img.removeAttribute('srcset');
+                        img.setAttribute('fetchpriority', 'high');
+                        img.removeAttribute('loading');
+                        img.setAttribute('decoding', 'sync');
+                    }
+                });
+            }
+        } catch (_) {}
+
         // Gỡ bỏ triệt để overlay paywall bên trong pageRoot trước khi clone
         pageRoot.querySelectorAll(
             '#onetrust-consent-sdk, #onetrust-banner-sdk, #upgrade-overlay, ' +
             '[class*="paywall" i], [class*="Paywall" i], [class*="banner" i], ' +
             '[class*="Banner" i], [class*="upgrade" i], [class*="upsell" i], ' +
             '[class*="blurred-overlay" i], [class*="blur-overlay" i], ' +
-            '[class*="blurred-container" i], [class*="InlineBanner" i], [class*="inlineBanner" i], ' +
+            '[class*="InlineBanner" i], [class*="inlineBanner" i], ' +
             '[class*="PremiumBanner" i], [class*="banner-wrapper" i], [class*="Shapes-module" i], ' +
             '[class*="PremiumBannerBlobWrapper" i], [data-test-selector*="paywall" i], ' +
             '[id*="paywall" i], [id*="banner" i], [id*="overlay" i], iframe'
-        ).forEach(el => el.remove());
+        ).forEach(el => {
+            if (!el.matches('.pf, .pc, div[data-page-index]') && !el.querySelector('.pc, img.bi')) {
+                el.remove();
+            }
+        });
 
         const A4_WIDTH_PX = 794;
         const A4_HEIGHT_PX = 1123;
@@ -119,17 +139,28 @@ JS_INIT_CAPTURE = """
 
         const clone = pageRoot.cloneNode(true);
 
-        // Quét sạch triệt để mọi phần tử banner hoặc overlay còn sót trong bản clone
+        // Quét sạch triệt để mọi phần tử banner, overlay hoặc thông báo 'Why is this page out of focus?' trong bản clone
         clone.querySelectorAll(
             '#onetrust-consent-sdk, #onetrust-banner-sdk, #upgrade-overlay, ' +
             '[class*="paywall" i], [class*="Paywall" i], [class*="banner" i], ' +
             '[class*="Banner" i], [class*="upgrade" i], [class*="upsell" i], ' +
             '[class*="blurred-overlay" i], [class*="blur-overlay" i], ' +
-            '[class*="blurred-container" i], [class*="InlineBanner" i], [class*="inlineBanner" i], ' +
+            '[class*="InlineBanner" i], [class*="inlineBanner" i], ' +
             '[class*="PremiumBanner" i], [class*="banner-wrapper" i], [class*="Shapes-module" i], ' +
             '[class*="PremiumBannerBlobWrapper" i], [data-test-selector*="paywall" i], ' +
             '[id*="paywall" i], [id*="banner" i], [id*="overlay" i], iframe'
-        ).forEach(el => el.remove());
+        ).forEach(el => {
+            if (!el.matches('.pf, .pc') && !el.querySelector('.pc, img.bi')) {
+                el.remove();
+            }
+        });
+        clone.querySelectorAll('div, section, p, span').forEach(el => {
+            if (el.matches('.pf, .pc, .t')) return;
+            const txt = (el.textContent || '').trim();
+            if ((txt.includes('Why is this page out of focus') || txt.includes('Become Premium to read')) && !el.querySelector('.pc, img.bi')) {
+                el.remove();
+            }
+        });
 
         // Sao chép canvas sang cloneCanvas bằng GPU drawImage cực nhanh thay vì base64 DataURL
         const canvases = pageRoot.querySelectorAll('canvas');
@@ -325,14 +356,28 @@ def get_chunk_capture_js(start_idx: int, end_idx: int, total_pages: int) -> str:
 
             let pf = pageEl ? (pageEl.querySelector('.pf') || pageEl) : null;
 
-            // Zero-Delay Ready Check: kiểm tra sẵn sàng, nếu chưa có nội dung thì chờ tối đa 2.1s (chống trắng trang virtual-scroll)
+            const promoteImages = (root) => {{
+                if (!root) return;
+                root.querySelectorAll('img').forEach(img => {{
+                    img.removeAttribute('loading');
+                    img.setAttribute('loading', 'eager');
+                    img.setAttribute('fetchpriority', 'high');
+                    img.setAttribute('decoding', 'sync');
+                }});
+            }};
+            promoteImages(pf);
+
+            // Zero-Delay Ready Check: chờ text layer hoặc ảnh nền sạch nạp xong (naturalWidth > 0)
             const checkReady = () => {{
                 if (!pf) return false;
+                promoteImages(pf);
+                const rawTxt = pf.textContent || '';
+                if (rawTxt.includes('Why is this page out of focus')) return false;
                 const textNodes = pf.querySelectorAll('.t, .textLayer span, [class*="textLayer"] span').length;
                 const imgs = Array.from(pf.querySelectorAll('img'));
-                const hasImg = imgs.length > 0;
+                const hasLoadedCleanImg = imgs.some(im => im.complete && im.naturalWidth > 0 && !(im.src || '').includes('blurred'));
                 const canvases = pf.querySelectorAll('canvas').length;
-                return textNodes > 0 || hasImg || canvases > 0;
+                return textNodes > 0 || hasLoadedCleanImg || canvases > 0;
             }};
 
             let waits = 0;

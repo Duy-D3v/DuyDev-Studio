@@ -162,4 +162,5 @@ window.__std_deCloak = function() {
    *Expected*: Pages are 100% crisp, unblurred, with readable formulas and vector text.
 
 ## 6. Changelog
+- **2026-12-16 (v1.1.0)**: Canonicalized Studocu document URLs (stripping `?sid=`, `zarsrc`, `utm_*` tracking/session params that trigger `hasBlurredPages: true` even inside fresh Incognito sessions) in `server/src/api/routes/studocu.route.ts` and `engines/studocu/studocu_dl/utils.py`; added automatic Incognito BrowserContext clean retry (`engine.py`), eager image readiness & paywall-text rejection (`dom_scripts.py`), post-export PyMuPDF integrity verification + `bg{p}.png` CDN repair + broken-cache invalidation (`engine.py`, `job_worker.py`), and automatic `studocu-dl` Docker container sync in `scripts/deploy-prod.sh`.
 - **2026-09-19 (v1.0.0)**: Initial documentation of selective tracking cookie scrubbing, automatic unblurred reload, and CloudFront asset swapping by @anhduy.

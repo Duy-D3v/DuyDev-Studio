@@ -21,6 +21,12 @@ echo "🔄 [PROD DEPLOY] Restarting dd-studio.service and companion Python daemo
 pkill -f 'engines/scribd/daemon.py' || true
 pkill -f 'engines/studocu/daemon.py' || true
 pkill -f 'node dist/app.js' || true
+
+if [ -d /home/anhduy/studocu-dl/studocu_dl ] && [ -d /home/anhduy/dd-studio/engines/studocu/studocu_dl ]; then
+  echo "🐳 [PROD DEPLOY] Syncing Studocu engine into studocu-dl Docker container..."
+  cp -r /home/anhduy/dd-studio/engines/studocu/studocu_dl/* /home/anhduy/studocu-dl/studocu_dl/
+  cd /home/anhduy/studocu-dl && docker compose up -d --build studocu-dl || true
+fi
 sleep 6
 
 echo "✅ [PROD DEPLOY] Complete! Service status:"

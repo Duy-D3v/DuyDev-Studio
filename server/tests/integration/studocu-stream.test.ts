@@ -203,4 +203,50 @@ describe('Studocu Document Stream Hardened Headers', () => {
     const missBody = JSON.parse(missRes.body);
     expect(missBody.from_cache).toBeUndefined();
   });
+
+  it('strips tracking/session params (?sid=, zarsrc, utm_*) before forwarding Studocu document URLs and rejects invalid/course URLs', async () => {
+    let forwardedUrl = '';
+    global.fetch = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.includes('/api/files')) {
+        return new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (url.includes('/api/download')) {
+        const parsedBody = JSON.parse(String(init?.body || '{}'));
+        forwardedUrl = parsedBody.url;
+        return new Response(JSON.stringify({ job_id: 'clean123' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+      return originalFetch(url, init);
+    });
+
+    const dirtyRes = await app.inject({
+      method: 'POST',
+      url: '/api/v1/studocu/download',
+      headers: { 'Content-Type': 'application/json' },
+      payload: {
+        url: 'https://www.studocu.vn/vn/document/truong-dai-hoc-kinh-te-thanh-pho-ho-chi-minh/nguyen-ly-ke-toan/de-kiem-tra-cuoi-hoc-ky-i-mon-hoa-hoc-12-ma-de-0302/181533564?sid=de31d9a3-0500-437b-903b-7eb8fc342c6a1797383580&zarsrc=30&utm_source=zalo&utm_medium=zalo&utm_campaign=zalo'
+      }
+    });
+    expect(dirtyRes.statusCode).toBe(200);
+    expect(forwardedUrl).toBe('https://www.studocu.vn/vn/document/truong-dai-hoc-kinh-te-thanh-pho-ho-chi-minh/nguyen-ly-ke-toan/de-kiem-tra-cuoi-hoc-ky-i-mon-hoa-hoc-12-ma-de-0302/181533564');
+
+    // Boundary / malformed checks: empty URL & course URL
+    const emptyRes = await app.inject({
+      method: 'POST',
+      url: '/api/v1/studocu/download',
+      headers: { 'Content-Type': 'application/json' },
+      payload: { url: '   ' }
+    });
+    expect(emptyRes.statusCode).toBe(400);
+
+    const courseRes = await app.inject({
+      method: 'POST',
+      url: '/api/v1/studocu/download',
+      headers: { 'Content-Type': 'application/json' },
+      payload: { url: 'https://www.studocu.vn/vn/course/nguyen-ly-ke-toan/12345' }
+    });
+    expect(courseRes.statusCode).toBe(400);
+  });
 });
