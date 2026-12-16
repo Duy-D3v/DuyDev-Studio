@@ -104,13 +104,13 @@ class BrowserSessionManager:
 
             # Chờ cổng CDP sẵn sàng
             t_start = time.time()
-            while time.time() - t_start < 25.0:
+            while time.time() - t_start < 45.0:
                 if self.is_cdp_ready():
                     print("  ✨ [BrowserManager] Chromium Daemon đã sẵn sàng nhận lệnh CDP!", flush=True)
                     return
                 time.sleep(0.3)
 
-            raise TimeoutError(f"Không thể kết nối cổng CDP {self.port} của Chromium sau 25 giây.")
+            raise TimeoutError(f"Không thể kết nối cổng CDP {self.port} của Chromium sau 45 giây.")
 
     async def get_ws_url(self) -> str:
         """Lấy WebSocket URL kết nối tới tab trang web."""

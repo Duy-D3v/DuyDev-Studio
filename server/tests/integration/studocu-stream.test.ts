@@ -50,8 +50,10 @@ describe('Studocu Document Stream Hardened Headers', () => {
     expect(res.headers['content-disposition']).not.toContain('attachment');
     expect(res.headers['content-disposition']).not.toContain('filename=');
 
-    // 3. Byte range support preserved
+    // 3. Byte range support & no-store CDN cache protection
     expect(res.headers['accept-ranges']).toBe('bytes');
+    expect(res.headers['cache-control']).toContain('no-store');
+    expect(res.headers['cdn-cache-control']).toBe('no-store');
   });
 
   it('serves markdown files with text/plain and pure inline disposition', async () => {
@@ -131,6 +133,8 @@ describe('Studocu Document Stream Hardened Headers', () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers['content-disposition']).toContain('attachment');
     expect(res.headers['content-disposition']).toContain('filename="testdoc.pdf"');
+    expect(res.headers['cache-control']).toContain('no-store');
+    expect(res.headers['cdn-cache-control']).toBe('no-store');
   });
 
   it('performs fast cache hit pre-check for document ID before calling engine', async () => {

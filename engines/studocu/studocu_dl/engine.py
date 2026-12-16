@@ -626,7 +626,7 @@ class StudocuDownloader:
         actual_pages = len(master_doc)
         master_doc.close()
 
-        clean_filename = sanitize_filename(doc_title)
+        clean_filename = self._build_output_stem(doc_title)
         results = {"pages": actual_pages}
 
         if self.fmt in ("pdf", "both"):
@@ -921,7 +921,7 @@ class StudocuDownloader:
 
         # Hoàn tất xuất file & kiểm định toàn vẹn từng trang PDF
         results = {}
-        clean_filename = sanitize_filename(doc_title)
+        clean_filename = self._build_output_stem(doc_title)
 
         if self.fmt in ("pdf", "both"):
             da = (r_init or {}).get("documentAccess") or {}
@@ -989,6 +989,14 @@ class StudocuDownloader:
             }
 
         return results, doc_title
+
+    def _build_output_stem(self, doc_title: str) -> str:
+        """Tạo tên file sạch kèm doc ID Studocu để tránh trùng tên và bỏ qua cache CDN cũ."""
+        clean_filename = sanitize_filename(doc_title)
+        m_id = re.search(r"/(\d{5,15})(?:[/?#]|$)", self.url or "")
+        if m_id and m_id.group(1) not in clean_filename:
+            return f"{clean_filename} - {m_id.group(1)}"
+        return clean_filename
 
     def _is_paywalled_or_blank_page(self, page) -> bool:
         """Kiểm tra một trang PyMuPDF xem có bị dính thông báo Premium/Out-of-focus hoặc trắng trang không."""

@@ -256,7 +256,8 @@ class StudocuHTTPRequestHandler(SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/pdf")
             self.send_header("Content-Length", str(content_length))
             self.send_header("Accept-Ranges", "bytes")
-            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Cache-Control", "private, no-store, no-cache, must-revalidate, max-age=0")
+            self.send_header("CDN-Cache-Control", "no-store")
             self.send_header("Content-Disposition", "inline")
             self.end_headers()
 
@@ -396,7 +397,8 @@ class StudocuHTTPRequestHandler(SimpleHTTPRequestHandler):
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(content_length))
             self.send_header("Accept-Ranges", "bytes")
-            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Cache-Control", "private, no-store, no-cache, must-revalidate, max-age=0")
+            self.send_header("CDN-Cache-Control", "no-store")
 
             if is_view:
                 self.send_header("Content-Disposition", "inline")

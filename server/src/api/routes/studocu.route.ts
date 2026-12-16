@@ -408,7 +408,15 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
         const lower = key.toLowerCase();
         if (
           !lower.startsWith('access-control-') &&
-          !['transfer-encoding', 'connection', 'content-type', 'content-disposition'].includes(lower)
+          ![
+            'transfer-encoding',
+            'connection',
+            'content-type',
+            'content-disposition',
+            'cache-control',
+            'cdn-cache-control',
+            'cloudflare-cdn-cache-control'
+          ].includes(lower)
         ) {
           reply.header(key, val);
         }
@@ -420,6 +428,9 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
       // Omit filename= parameter to prevent browser download managers and IDM from auto-downloading.
       reply.header('Content-Type', isMd ? 'text/plain; charset=utf-8' : 'application/pdf');
       reply.header('Content-Disposition', 'inline');
+      reply.header('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0');
+      reply.header('CDN-Cache-Control', 'no-store');
+      reply.header('Cloudflare-CDN-Cache-Control', 'no-store');
 
       if (res.body) {
         const stream = Readable.fromWeb(res.body as any);
@@ -458,13 +469,23 @@ function formatContentDisposition(filename: string): string {
         const lower = key.toLowerCase();
         if (
           !lower.startsWith('access-control-') &&
-          !['transfer-encoding', 'connection', 'content-disposition'].includes(lower)
+          ![
+            'transfer-encoding',
+            'connection',
+            'content-disposition',
+            'cache-control',
+            'cdn-cache-control',
+            'cloudflare-cdn-cache-control'
+          ].includes(lower)
         ) {
           reply.header(key, val);
         }
       });
 
       reply.header('Content-Disposition', formatContentDisposition(filename));
+      reply.header('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0');
+      reply.header('CDN-Cache-Control', 'no-store');
+      reply.header('Cloudflare-CDN-Cache-Control', 'no-store');
 
       if (req.method === 'HEAD') {
         return reply.send();
