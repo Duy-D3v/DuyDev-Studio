@@ -757,15 +757,25 @@ class StudocuDownloader:
             chunk_js = get_chunk_capture_js(b_start, b_end, total_pages)
             await page_client.eval(chunk_js, await_promise=True)
 
-            # Healing nhanh cục bộ cho riêng khối này nếu bị thiếu
+            # Healing nhanh cục bộ cho riêng khối này nếu bị thiếu, bị khóa mờ, hoặc ảnh chưa giải mã xong
             missing_in_block = await page_client.eval(f"""
             (() => {{
                 const missing = [];
                 for (let idx = {b_start}; idx < {b_end}; idx++) {{
                     const sheet = window.__STD_CAPTURES__?.get(idx);
                     if (!sheet) {{ missing.push(idx); continue; }}
-                    const textLen = sheet.textContent.trim().length;
+                    const rawText = sheet.textContent || '';
+                    if (rawText.includes('Why is this page out of focus') || rawText.includes('Become Premium to read')) {{
+                        missing.push(idx);
+                        continue;
+                    }}
+                    const textLen = rawText.trim().length;
                     const imgs = Array.from(sheet.querySelectorAll('img'));
+                    const hasBrokenImg = imgs.some(img => (img.src || '').includes('blurred') || (img.src && img.complete && img.naturalWidth === 0));
+                    if (hasBrokenImg) {{
+                        missing.push(idx);
+                        continue;
+                    }}
                     const hasValidImg = imgs.some(img => img.naturalWidth > 0 || (img.src && !img.src.includes('blurred') && img.src.length > 0));
                     const canvases = sheet.querySelectorAll('canvas').length;
                     if (textLen === 0 && !hasValidImg && canvases === 0) {{
@@ -808,17 +818,21 @@ class StudocuDownloader:
                         for (let w = 0; w < 30; w++) {{
                             if (pageEl) pf = pageEl.querySelector('.pf') || pageEl;
                             if (pf) {{
+                                pf.querySelectorAll('img').forEach(im => {{
+                                    im.removeAttribute('loading');
+                                    im.setAttribute('loading', 'eager');
+                                    im.setAttribute('decoding', 'sync');
+                                }});
                                 const textCount = pf.querySelectorAll('.t, .textLayer span, [class*="textLayer"] span').length;
-                                const imgs = pf.querySelectorAll('img');
-                                if (textCount > 0 || imgs.length > 0) break;
+                                const imgs = Array.from(pf.querySelectorAll('img'));
+                                const readyImg = imgs.some(im => im.complete && im.naturalWidth > 0 && !(im.src || '').includes('blurred'));
+                                if (textCount > 0 || readyImg) break;
                             }}
                             await sleep(60);
                         }}
                         if (pf) {{
-                            pf.querySelectorAll('.banner-wrapper, [class*="InlineBanner"], [class*="PremiumBanner"], [class*="banner"], [class*="paywall" i]').forEach(el => el.remove());
                             if (window.__STD_BASE_URL__ && window.__STD_QUERY__) {{
-                                const img = pf.querySelector('img');
-                                if (img) {{
+                                pf.querySelectorAll('img').forEach(img => {{
                                     const src = img.getAttribute('src') || img.src || '';
                                     if (src.includes('blurred') || src.includes('blur') || !src) {{
                                         img.src = window.__STD_BASE_URL__ + 'bg' + ({idx} + 1) + '.png' + window.__STD_QUERY__;
@@ -827,7 +841,7 @@ class StudocuDownloader:
                                         img.removeAttribute('loading');
                                         img.setAttribute('decoding', 'sync');
                                     }}
-                                }}
+                                }});
                             }}
                             const sheet = window.__std_buildA4Sheet(pf, {idx});
                             window.__STD_CAPTURES__.set({idx}, sheet);
@@ -905,18 +919,33 @@ class StudocuDownloader:
                 master_pdf_doc.close()
             raise RuntimeError("Không thu thập được trang tài liệu nào hợp lệ để xuất.")
 
-        # Hoàn tất xuất file
+        # Hoàn tất xuất file & kiểm định toàn vẹn từng trang PDF
         results = {}
         clean_filename = sanitize_filename(doc_title)
 
         if self.fmt in ("pdf", "both"):
+            da = (r_init or {}).get("documentAccess") or {}
+            base_url = da.get("url") or ""
+            signed_params = da.get("signedQueryParams") or {}
+            png_query = signed_params.get("png") or signed_params.get("global") or ""
+
+            bad_pages = []
             if master_pdf_doc is not None:
+                master_pdf_doc, bad_pages = self._verify_and_repair_pdf_doc(
+                    master_pdf_doc, total_pages, base_url, png_query
+                )
                 pdf_bytes = master_pdf_doc.tobytes(deflate=True)
                 actual_pages = len(master_pdf_doc)
                 master_pdf_doc.close()
             else:
                 pdf_bytes = single_pdf_bytes
                 actual_pages = total_captured_count
+
+            if bad_pages and len(bad_pages) >= actual_pages:
+                raise RuntimeError(
+                    f"Tài liệu bị giới hạn xem trước/khóa nội dung toàn bộ ({len(bad_pages)}/{actual_pages} trang), "
+                    "không thể xuất PDF toàn vẹn."
+                )
 
             pdf_path = self.output_dir / f"{clean_filename}.pdf"
             pdf_path.write_bytes(pdf_bytes)
@@ -932,6 +961,14 @@ class StudocuDownloader:
                 "pages": actual_pages,
                 "render_sec": round(time.time() - t_start_processing, 2),
             }
+            results["integrity"] = {
+                "verified": len(bad_pages) == 0 and actual_pages >= total_pages,
+                "expected_pages": total_pages,
+                "actual_pages": actual_pages,
+                "corrupted_pages": bad_pages,
+            }
+            if bad_pages:
+                self._log(f"  ⚠️ Cảnh báo toàn vẹn: Trang {bad_pages} có thể bị hạn chế bởi Studocu Premium.")
 
         if self.fmt in ("md", "both"):
             lines = [f"# {doc_title}", "", "> Tải tự động từ Studocu bằng studocu-dl", ""]
@@ -952,6 +989,47 @@ class StudocuDownloader:
             }
 
         return results, doc_title
+
+    def _is_paywalled_or_blank_page(self, page) -> bool:
+        """Kiểm tra một trang PyMuPDF xem có bị dính thông báo Premium/Out-of-focus hoặc trắng trang không."""
+        txt = (page.get_text("text") or "").strip()
+        lower = txt.lower()
+        if "why is this page out of focus" in lower or "become premium to read" in lower:
+            return True
+        if not txt and not page.get_images() and not page.get_drawings():
+            return True
+        return False
+
+    def _verify_and_repair_pdf_doc(self, doc, expected_pages: int, base_url: str, png_query: str):
+        """Kiểm định toàn vẹn PDF và tự động nạp bù ảnh nền sạch bg{p}.png từ CDN cho mọi trang lỗi/mờ."""
+        if not pymupdf or doc is None:
+            return doc, []
+
+        # Đảm bảo đủ số trang dự kiến
+        while len(doc) < expected_pages:
+            doc.new_page(width=595, height=842)
+
+        bad_indices = [i for i in range(len(doc)) if self._is_paywalled_or_blank_page(doc[i])]
+        if bad_indices and base_url and png_query:
+            self._log(f"  🔧 Phát hiện {len(bad_indices)} trang thiếu/giới hạn xem trước ({[i+1 for i in bad_indices]}), đang phục hồi từ CDN...")
+            for idx in bad_indices:
+                p_num = idx + 1
+                img_url = f"{base_url}bg{p_num}.png{png_query}"
+                try:
+                    req = urllib.request.Request(img_url, headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(req, timeout=8) as resp:
+                        img_bytes = resp.read()
+                    if img_bytes and len(img_bytes) > 512:
+                        doc.delete_page(idx)
+                        repaired = doc.new_page(pno=idx, width=595, height=842)
+                        repaired.insert_image(repaired.rect, stream=img_bytes)
+                        self._log(f"     ✅ Đã phục hồi trang {p_num} sắc nét từ CDN ({len(img_bytes)//1024} KB).")
+                except Exception as err:
+                    if self.verbose:
+                        self._log(f"     ⚠️ Không thể nạp bù bg{p_num}.png: {err}")
+
+        remaining_bad = [i + 1 for i in range(len(doc)) if self._is_paywalled_or_blank_page(doc[i])]
+        return doc, remaining_bad
 
     async def run(self) -> Dict[str, any]:
         """Quy trình thực thi chính."""
@@ -1033,6 +1111,57 @@ class StudocuDownloader:
 
             # 1. Chờ Cloudflare và nạp trang
             await self._wait_for_page_ready(page_client)
+
+            # Nếu phát hiện trang vẫn bị dính hasBlurredPages hoặc paywall (khi không dùng cookie riêng), tự mở phiên Incognito mới sạch hoàn toàn để tải lại
+            is_blurred = await page_client.eval(
+                "Boolean(window.__NEXT_DATA__?.props?.pageProps?.documentAccess?.hasBlurredPages || "
+                "Array.from(document.querySelectorAll('.pf')).some(el => (el.textContent || '').includes('Why is this page out of focus')))"
+            )
+            if is_blurred and not self.cookie:
+                self._log("  🔄 Phát hiện trang giới hạn xem trước (hasBlurredPages). Đang khởi tạo phiên Incognito sạch mới để tải toàn vẹn...")
+                if self.keep_browser_alive:
+                    try:
+                        await page_client.close()
+                    except Exception:
+                        pass
+                    if self.created_target_id:
+                        try:
+                            close_tab(self.port, self.created_target_id)
+                        except Exception:
+                            pass
+                        self.created_target_id = None
+                    if self.browser_context_id:
+                        try:
+                            dispose_browser_context(self.port, self.browser_context_id)
+                        except Exception:
+                            pass
+                        self.browser_context_id = None
+
+                    try:
+                        self.browser_context_id = create_browser_context(self.port)
+                        created_target_id, page_ws_url = create_tab(
+                            self.port, "about:blank", browser_context_id=self.browser_context_id
+                        )
+                        self.created_target_id = created_target_id
+                    except Exception:
+                        created_target_id, page_ws_url = create_tab(self.port, "about:blank")
+                        self.created_target_id = created_target_id
+
+                    page_client = StudocuCDPClient(page_ws_url)
+                    self.current_page_client = page_client
+                    await page_client.connect()
+                    await page_client.send("Page.enable")
+                    await page_client.send("DOM.enable")
+                    await page_client.block_unwanted_resources()
+                else:
+                    await self._prepare_clean_studocu_session(page_client)
+
+                try:
+                    await page_client.eval("document.title = '__STD_NAV__'")
+                except Exception:
+                    pass
+                await page_client.send("Page.navigate", {"url": self.url})
+                await self._wait_for_page_ready(page_client, verbose_log=False)
 
             # Dọn dẹp tracking state trên trang tài liệu vừa nạp
             await self._clear_document_tracking_storage(page_client)

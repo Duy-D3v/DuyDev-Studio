@@ -18,6 +18,12 @@ from typing import Dict, Optional, Set
 from .browser_manager import BrowserSessionManager
 from .engine import StudocuDownloader
 from .stream_utils import get_doc_id
+from .utils import normalize_url
+
+try:
+    import pymupdf
+except ImportError:
+    pymupdf = None
 
 JOBS: Dict[str, dict] = {}
 ACTIVE_DOWNLOADERS: Dict[str, StudocuDownloader] = {}
@@ -44,6 +50,33 @@ def extract_studocu_doc_id(url: str) -> str:
     if m:
         return m.group(1)
     return hashlib.md5(clean.lower().encode("utf-8")).hexdigest()[:12]
+
+
+def is_pdf_file_intact(pdf_path: Path) -> bool:
+    """Xác minh file PDF không chứa trang paywall ('Why is this page out of focus?') hoặc trắng toàn bộ."""
+    if not pymupdf or not pdf_path.is_file():
+        return pdf_path.is_file()
+    doc = None
+    try:
+        doc = pymupdf.open(str(pdf_path))
+        if len(doc) == 0:
+            return False
+        for page in doc:
+            txt = (page.get_text("text") or "").strip()
+            lower = txt.lower()
+            if "why is this page out of focus" in lower or "become premium to read" in lower:
+                return False
+            if not txt and not page.get_images() and not page.get_drawings():
+                return False
+        return True
+    except Exception:
+        return False
+    finally:
+        if doc is not None:
+            try:
+                doc.close()
+            except Exception:
+                pass
 
 
 def get_cached_document(url: str, downloads_dir: Path) -> Optional[dict]:
@@ -75,6 +108,10 @@ def get_cached_document(url: str, downloads_dir: Path) -> Optional[dict]:
                     pdf_path = downloads_dir / entry.get("filename", "")
 
             if not pdf_path or not pdf_path.is_file():
+                return None
+
+            # Reject previously cached incomplete/paywalled PDFs so they automatically self-heal
+            if not is_pdf_file_intact(pdf_path):
                 return None
 
             # Cập nhật đường dẫn stream hợp lệ
@@ -144,6 +181,8 @@ def run_download_job(
     job = JOBS.get(job_id)
     if not job:
         return
+
+    url = normalize_url(url)
 
     def on_progress(msg: str, progress: Optional[dict] = None):
         job["logs"].append(msg)
@@ -347,8 +386,9 @@ def run_download_job(
                     res["md"]["download_url"] = f"/downloads/{quoted_md}"
                     res["md"]["view_url"] = f"/view/{quoted_md}"
 
-                # Lưu vào bộ nhớ đệm cục bộ
-                save_cached_document(url, res, downloads_dir)
+                # Chỉ lưu vào bộ nhớ đệm cục bộ khi tài liệu đã đạt kiểm định toàn vẹn
+                if (res.get("integrity") or {}).get("verified", True):
+                    save_cached_document(url, res, downloads_dir)
 
                 # Đăng ký tài liệu vào hệ thống lưu trữ DocumentStore
                 try:

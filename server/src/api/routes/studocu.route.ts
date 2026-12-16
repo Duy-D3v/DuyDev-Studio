@@ -116,21 +116,44 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
     }
   }
 
+  // Helper: Strip tracking/session query params (?sid=, zarsrc, utm_*) from Studocu document URLs
+  function canonicalizeStudocuUrl(rawUrl: string): string {
+    try {
+      const parsed = new URL(rawUrl.trim());
+      const host = parsed.hostname.toLowerCase();
+      const pathname = parsed.pathname.toLowerCase();
+      const isStudocu = host === 'studocu.com' ||
+        host.endsWith('.studocu.com') ||
+        host === 'studocu.vn' ||
+        host.endsWith('.studocu.vn') ||
+        host === 'studeersnel.nl' ||
+        host.endsWith('.studeersnel.nl');
+      const isDocPath = /\/(?:document|doc)\//i.test(pathname) || /\/d\/\d+/i.test(pathname);
+      if (isStudocu && isDocPath) {
+        const cleanPath = parsed.pathname !== '/' ? parsed.pathname.replace(/\/+$/, '') : parsed.pathname;
+        return `${parsed.protocol}//${parsed.host}${cleanPath}`;
+      }
+    } catch {}
+    return rawUrl.trim();
+  }
+
   // 2. Start download job
   app.post('/api/v1/studocu/download', async (req: FastifyRequest, reply: FastifyReply) => {
     try {
       const body = (req.body || {}) as any;
-      const url = typeof body.url === 'string' ? body.url.trim() : '';
+      const rawInputUrl = typeof body.url === 'string' ? body.url.trim() : '';
       const forceReload = Boolean(body.force_reload || body.bypass_cache);
 
       // Verification Layer: Ensure URL points to a specific document, not course/search/institution
-      const validation = validateStudocuDocumentUrl(url);
+      const validation = validateStudocuDocumentUrl(rawInputUrl);
       if (!validation.valid) {
         return reply.status(400).send({
           success: false,
           error: validation.error
         });
       }
+
+      const url = canonicalizeStudocuUrl(rawInputUrl);
 
       // Fast pre-check: if doc ID exists in URL and not force_reload, check active files cache
       if (url && !forceReload) {
@@ -218,6 +241,7 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
       const deviceSummary = parseDeviceSummary(userAgent);
       const forwardBody = {
         ...body,
+        url,
         user_name: uploaderName,
         downloaded_by: {
           name: uploaderName,
