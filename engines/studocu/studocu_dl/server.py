@@ -7,11 +7,13 @@ Kiến trúc mô-đun: nạp cấu hình từ .config, handlers từ .handlers, 
 """
 
 import argparse
+import os
 import sys
+import threading
 from http.server import ThreadingHTTPServer
 
 from .browser_manager import BrowserSessionManager
-from .config import DOWNLOADS_DIR, PDFJS_DIR, STATIC_DIR, TEMPLATES_DIR
+from .config import DOWNLOADS_DIR, PDFJS_DIR, SESSION_DIR, STATIC_DIR, TEMPLATES_DIR
 from .handlers import StudocuHTTPRequestHandler
 from .job_worker import JOBS, run_download_job, cancel_job
 from .stream_utils import (
@@ -41,15 +43,38 @@ __all__ = [
 ]
 
 
+class StudocuThreadingHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer tối ưu cho đa kết nối đồng thời, không giữ zombie thread."""
+
+    allow_reuse_address = True
+    daemon_threads = True
+
+
+def _prewarm_chromium_async() -> None:
+    """Khởi động sẵn Warm Chromium Daemon ngay khi server boot để loại bỏ độ trễ cold-start."""
+    if os.environ.get("STUDOCU_DISABLE_PREWARM", "").strip().lower() in ("1", "true", "yes"):
+        return
+
+    def _worker():
+        try:
+            bm = BrowserSessionManager.get_instance(port=9222, profile_dir=str(SESSION_DIR))
+            bm.ensure_browser_running()
+        except Exception as exc:
+            print(f"  ⚠️ [Prewarm] Không thể khởi động trước Chromium: {exc}", flush=True)
+
+    threading.Thread(target=_worker, name="studocu-chromium-prewarm", daemon=True).start()
+
+
 def run_server(host: str = "0.0.0.0", port: int = 8090) -> None:
     """Khởi chạy HTTP Server."""
     DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
     server_address = (host, port)
-    httpd = ThreadingHTTPServer(server_address, StudocuHTTPRequestHandler)
+    httpd = StudocuThreadingHTTPServer(server_address, StudocuHTTPRequestHandler)
     print("==================================================", flush=True)
     print("  🚀 Studocu Downloader Web UI & Server Started", flush=True)
     print(f"  🌐 URL: http://{host}:{port}", flush=True)
     print("==================================================", flush=True)
+    _prewarm_chromium_async()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

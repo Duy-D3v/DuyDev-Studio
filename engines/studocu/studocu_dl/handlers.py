@@ -19,7 +19,7 @@ from typing import Optional
 
 from .browser_manager import BrowserSessionManager
 from .config import DOWNLOADS_DIR, PDFJS_DIR, SESSION_DIR, STATIC_DIR, TEMPLATES_DIR, TRASH_DIR
-from .job_worker import JOBS, run_download_job, cancel_job
+from .job_worker import JOBS, run_download_job, cancel_job, get_worker_metrics
 from .storage import DocumentStore, parse_device_info
 from .stream_utils import (
     get_doc_id,
@@ -188,7 +188,76 @@ class StudocuHTTPRequestHandler(SimpleHTTPRequestHandler):
                 self.send_error(HTTPStatus.NOT_FOUND, "File not found")
                 return
 
-        # 5. REST API: Job Status (/api/status/<job_id>, /api/job-status, /api/status?id=...)
+        # 5. REST API: Worker & Browser Metrics (/api/metrics)
+        if path == "/api/metrics":
+            encoded = json.dumps(get_worker_metrics(), ensure_ascii=False).encode("utf-8")
+            self.send_response(HTTPStatus.OK)
+            self.send_cors_headers()
+            self.send_no_cache_headers()
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(encoded)))
+            self.end_headers()
+            if not is_head:
+                self.wfile.write(encoded)
+            return
+
+        # 5b. REST API: Server-Sent Events progress stream (/api/events/<job_id>)
+        if path.startswith("/api/events/"):
+            job_id = path.replace("/api/events/", "").split("?")[0].strip()
+            job = JOBS.get(job_id) if job_id else None
+            if not job:
+                encoded = json.dumps({"error": "Job not found"}).encode("utf-8")
+                self.send_response(HTTPStatus.NOT_FOUND)
+                self.send_cors_headers()
+                self.send_no_cache_headers()
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(encoded)))
+                self.end_headers()
+                if not is_head:
+                    self.wfile.write(encoded)
+                return
+
+            self.send_response(HTTPStatus.OK)
+            self.send_cors_headers()
+            self.send_no_cache_headers()
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Connection", "keep-alive")
+            self.send_header("X-Accel-Buffering", "no")
+            self.end_headers()
+            if is_head:
+                return
+
+            last_sig = None
+            last_ping = time.time()
+            deadline = time.time() + 300.0
+            try:
+                while time.time() < deadline:
+                    cur = JOBS.get(job_id)
+                    if not cur:
+                        break
+                    prog = cur.get("progress") or {}
+                    status_val = cur.get("status")
+                    logs_len = len(cur.get("logs") or [])
+                    sig = (status_val, prog.get("percent"), prog.get("message"), logs_len)
+                    if sig != last_sig:
+                        safe_job = {k: v for k, v in cur.items() if k != "downloader"}
+                        payload = f"data: {json.dumps(safe_job, default=str, ensure_ascii=False)}\n\n".encode("utf-8")
+                        self.wfile.write(payload)
+                        self.wfile.flush()
+                        last_sig = sig
+                        last_ping = time.time()
+                    if status_val in ("completed", "failed", "cancelled"):
+                        break
+                    if time.time() - last_ping >= 15.0:
+                        self.wfile.write(b": ping\n\n")
+                        self.wfile.flush()
+                        last_ping = time.time()
+                    time.sleep(0.25)
+            except (BrokenPipeError, ConnectionResetError, OSError):
+                pass
+            return
+
+        # 5c. REST API: Job Status (/api/status/<job_id>, /api/job-status, /api/status?id=...)
         if (
             path.startswith("/api/status/")
             or path.startswith("/api/job-status/")

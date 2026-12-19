@@ -476,21 +476,36 @@ class StudocuDownloader:
             if self.is_cancelled:
                 return (p_num, None)
             url = f"{base_url}bg{p_num}.png{png_query}"
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=6) as resp:
-                    return (p_num, resp.read())
-            except urllib.error.HTTPError:
-                return (p_num, None)
-            except Exception:
-                return (p_num, None)
+            for attempt in range(2):
+                try:
+                    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(req, timeout=8) as resp:
+                        data = resp.read()
+                        if data and len(data) > 512:
+                            return (p_num, data)
+                except urllib.error.HTTPError as he:
+                    if he.code in (403, 404):
+                        return (p_num, None)
+                except Exception:
+                    pass
+                if attempt == 0 and not self.is_cancelled:
+                    time.sleep(0.25)
+            return (p_num, None)
 
         loop = asyncio.get_running_loop()
+
+        concurrent_jobs = 1
+        try:
+            from .job_worker import ACTIVE_JOB_IDS
+            concurrent_jobs = max(1, len(ACTIVE_JOB_IDS))
+        except Exception:
+            pass
+        cdn_workers = min(16, max(4, 24 // concurrent_jobs))
 
         def execute_parallel_io():
             html_map = dict(pages_html_map)
             if pages_meta:
-                with ThreadPoolExecutor(max_workers=min(20, len(pages_meta))) as ex:
+                with ThreadPoolExecutor(max_workers=min(cdn_workers, len(pages_meta))) as ex:
                     fetched_html = dict(ex.map(fetch_page_html, pages_meta))
                     for k, v in fetched_html.items():
                         if k and v:
@@ -503,7 +518,7 @@ class StudocuDownloader:
             done_count = len(preview_set)
 
             if non_preview_pages:
-                with ThreadPoolExecutor(max_workers=20) as ex:
+                with ThreadPoolExecutor(max_workers=cdn_workers) as ex:
                     futures = {ex.submit(fetch_png, p): p for p in non_preview_pages}
                     for fut in futures:
                         if self.is_cancelled:
@@ -622,12 +637,29 @@ class StudocuDownloader:
         if chrome_doc:
             chrome_doc.close()
 
+        master_doc, bad_pages = self._verify_and_repair_pdf_doc(
+            master_doc, total_pages, base_url, png_query
+        )
         opt_pdf_bytes = master_doc.tobytes(deflate=True, garbage=3)
         actual_pages = len(master_doc)
         master_doc.close()
 
+        if bad_pages and len(bad_pages) >= actual_pages:
+            raise RuntimeError(
+                f"Hybrid CDN không thu được trang hợp lệ ({len(bad_pages)}/{actual_pages} trang lỗi)."
+            )
+
         clean_filename = self._build_output_stem(doc_title)
-        results = {"pages": actual_pages}
+        results = {
+            "pages": actual_pages,
+            "pipeline": "hybrid_cdn",
+            "integrity": {
+                "verified": len(bad_pages) == 0 and actual_pages >= total_pages,
+                "expected_pages": total_pages,
+                "actual_pages": actual_pages,
+                "corrupted_pages": bad_pages,
+            },
+        }
 
         if self.fmt in ("pdf", "both"):
             pdf_path = self.output_dir / f"{clean_filename}.pdf"
@@ -1185,11 +1217,37 @@ class StudocuDownloader:
             except Exception:
                 pass
 
-            if concurrent_jobs > 1:
-                self._log(f"  ⚡ Phát hiện {concurrent_jobs} tác vụ đang chạy, kích hoạt Interleaved Streaming (15 trang/khối) để tiết kiệm RAM...")
+            da = (r_init or {}).get("documentAccess") or {}
+            base_url = da.get("url") or ""
+            signed_params = da.get("signedQueryParams") or {}
+            has_cdn_access = bool(base_url and (signed_params.get("png") or signed_params.get("global")))
+            hybrid_threshold = 4 if concurrent_jobs > 1 else 6
+            use_hybrid_cdn = bool(
+                pymupdf
+                and self.fmt == "pdf"
+                and has_cdn_access
+                and total_pages > hybrid_threshold
+            )
+
+            if use_hybrid_cdn:
+                self._log(
+                    f"  ⚡ Kích hoạt Hybrid CDN Fast-Path ({total_pages} trang, tải song song trực tiếp từ CDN + ghép PyMuPDF)..."
+                )
+                try:
+                    results, final_title = await self._process_hybrid_cdn_pipeline(page_client, r_init=r_init)
+                except asyncio.CancelledError:
+                    raise
+                except Exception as hybrid_err:
+                    self._log(
+                        f"  ⚠️ Hybrid CDN gặp lỗi ({hybrid_err}), tự động chuyển sang Interleaved Block Streaming..."
+                    )
+                    results, final_title = await self._process_interleaved_blocks(page_client, r_init=r_init)
             else:
-                self._log("  ℹ️ Sử dụng cơ chế Interleaved Block Streaming (bảo toàn 100% Vector & hình ảnh)...")
-            results, final_title = await self._process_interleaved_blocks(page_client, r_init=r_init)
+                if concurrent_jobs > 1:
+                    self._log(f"  ⚡ Phát hiện {concurrent_jobs} tác vụ đang chạy, kích hoạt Interleaved Streaming (15 trang/khối) để tiết kiệm RAM...")
+                else:
+                    self._log("  ℹ️ Sử dụng cơ chế Interleaved Block Streaming (bảo toàn 100% Vector & hình ảnh)...")
+                results, final_title = await self._process_interleaved_blocks(page_client, r_init=r_init)
 
             # 3. Dọn dẹp bộ nhớ chủ động trước khi hoàn thành
             await page_client.purge_memory()
