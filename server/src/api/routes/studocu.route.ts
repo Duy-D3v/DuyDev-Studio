@@ -5,6 +5,7 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { Readable } from 'stream';
+import fs from 'fs';
 import path from 'path';
 import { StudocuDaemonService } from '../../services/studocu-daemon.service.js';
 import { env } from '../../config/env.config.js';
@@ -27,6 +28,167 @@ async function safeJsonFetch(url: string, init?: RequestInit): Promise<{ status:
 }
 
 const CACHED_JOB_RESULTS = new Map<string, any>();
+const DEFAULT_STUDOCU_DOWNLOADS_DIR = '/home/anhduy/studocu-dl/downloads';
+const FILES_CACHE_TTL_MS = 3000;
+let filesListCache: { data: any[]; expiresAt: number } | null = null;
+
+function invalidateFilesCache(): void {
+  filesListCache = null;
+}
+
+function resolveStudocuDownloadsDir(): string | null {
+  const configured = process.env.STUDOCU_DOWNLOADS_DIR;
+  if (configured) {
+    const resolved = path.resolve(configured);
+    try {
+      if (fs.statSync(resolved).isDirectory()) return resolved;
+    } catch {
+      return null;
+    }
+    return null;
+  }
+  if (process.env.NODE_ENV === 'test') return null;
+  try {
+    if (fs.statSync(DEFAULT_STUDOCU_DOWNLOADS_DIR).isDirectory()) {
+      return DEFAULT_STUDOCU_DOWNLOADS_DIR;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function sanitizeRequestedFilename(rawFilename: string): string | null {
+  if (!rawFilename || typeof rawFilename !== 'string') return null;
+  let decoded = rawFilename;
+  try {
+    decoded = decodeURIComponent(rawFilename);
+  } catch {
+    return null;
+  }
+  if (
+    !decoded ||
+    decoded.includes('\0') ||
+    decoded.includes('/') ||
+    decoded.includes('\\') ||
+    decoded.includes('..') ||
+    decoded.startsWith('.')
+  ) {
+    return null;
+  }
+  return decoded;
+}
+
+function resolveSafeLocalFile(downloadsDir: string, cleanName: string): string | null {
+  const rootResolved = path.resolve(downloadsDir);
+  const rootWithSep = rootResolved.endsWith(path.sep) ? rootResolved : rootResolved + path.sep;
+  const candidate = path.resolve(rootResolved, cleanName);
+  if (!candidate.startsWith(rootWithSep)) return null;
+  try {
+    if (fs.statSync(candidate).isFile()) return candidate;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function parseHttpByteRange(rangeHeader: string | undefined, fileSize: number): { start: number; end: number } | 'invalid' | null {
+  if (!rangeHeader || !rangeHeader.startsWith('bytes=')) return null;
+  const spec = rangeHeader.slice(6).split(',')[0]?.trim();
+  if (!spec) return 'invalid';
+  const match = spec.match(/^(\d*)-(\d*)$/);
+  if (!match) return 'invalid';
+  const [, startStr, endStr] = match;
+  if (!startStr && !endStr) return 'invalid';
+  let start: number;
+  let end: number;
+  if (!startStr) {
+    const suffixLen = Number(endStr);
+    if (!Number.isFinite(suffixLen) || suffixLen <= 0) return 'invalid';
+    start = Math.max(0, fileSize - suffixLen);
+    end = fileSize - 1;
+  } else {
+    start = Number(startStr);
+    end = endStr ? Number(endStr) : fileSize - 1;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || start >= fileSize || end < start) {
+      return 'invalid';
+    }
+    end = Math.min(end, fileSize - 1);
+  }
+  return { start, end };
+}
+
+function formatContentDisposition(filename: string): string {
+  const cleanName = path.basename(filename);
+  const asciiFallback = cleanName
+    .replace(/[^\x20-\x7E]/g, '_')
+    .replace(/["\\]/g, '_') || 'document';
+  const rfc5987Encoded = encodeURIComponent(cleanName)
+    .replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${rfc5987Encoded}`;
+}
+
+function serveLocalFile(
+  req: FastifyRequest,
+  reply: FastifyReply,
+  filePath: string,
+  filename: string,
+  disposition: 'inline' | 'attachment'
+) {
+  const stat = fs.statSync(filePath);
+  const fileSize = stat.size;
+  const range = parseHttpByteRange(req.headers.range, fileSize);
+  const isMd = filename.toLowerCase().endsWith('.md');
+  const isPdf = filename.toLowerCase().endsWith('.pdf');
+  const contentType = isMd ? 'text/plain; charset=utf-8' : isPdf ? 'application/pdf' : 'application/octet-stream';
+
+  reply.header('Content-Type', contentType);
+  reply.header('Content-Disposition', disposition === 'inline' ? 'inline' : formatContentDisposition(filename));
+  reply.header('Accept-Ranges', 'bytes');
+  reply.header('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0');
+  reply.header('CDN-Cache-Control', 'no-store');
+  reply.header('Cloudflare-CDN-Cache-Control', 'no-store');
+  reply.header('X-Studocu-Serve', 'direct-disk');
+
+  if (range === 'invalid') {
+    reply.header('Content-Range', `bytes */${fileSize}`);
+    reply.header('Content-Length', '0');
+    return reply.status(416).send();
+  }
+
+  let start = 0;
+  let end = Math.max(0, fileSize - 1);
+  if (range) {
+    start = range.start;
+    end = range.end;
+    reply.status(206);
+    reply.header('Content-Range', `bytes ${start}-${end}/${fileSize}`);
+  } else {
+    reply.status(200);
+  }
+
+  const contentLength = fileSize === 0 ? 0 : end - start + 1;
+  reply.header('Content-Length', String(contentLength));
+
+  if (req.method === 'HEAD' || fileSize === 0) {
+    return reply.send();
+  }
+
+  const stream = fs.createReadStream(filePath, { start, end });
+  return reply.send(stream);
+}
+
+async function getCachedFilesList(forceRefresh = false): Promise<{ status: number; data: any }> {
+  const useCache = process.env.NODE_ENV !== 'test';
+  if (useCache && !forceRefresh && filesListCache && Date.now() < filesListCache.expiresAt) {
+    return { status: 200, data: filesListCache.data };
+  }
+  const res = await safeJsonFetch(`${BACKEND_URL}/api/files`);
+  if (useCache && res.status === 200 && Array.isArray(res.data)) {
+    filesListCache = { data: res.data, expiresAt: Date.now() + FILES_CACHE_TTL_MS };
+  }
+  return res;
+}
 
 function matchesDocumentId(file: any, targetDocId: string): boolean {
   if (!file || !targetDocId) return false;
@@ -57,6 +219,24 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
   app.get('/api/v1/studocu/status', async () => {
     const status = await StudocuDaemonService.getStatus();
     return { success: true, data: status, timestamp: new Date().toISOString() };
+  });
+
+  // 1b. Worker & browser metrics
+  app.get('/api/v1/studocu/metrics', async (_req, reply: FastifyReply) => {
+    try {
+      const { status, data } = await safeJsonFetch(`${BACKEND_URL}/api/metrics`);
+      const payload = typeof data === 'object' && data !== null ? data : { raw: data };
+      return reply.status(status).send({
+        ...payload,
+        gateway: {
+          direct_disk_enabled: Boolean(resolveStudocuDownloadsDir()),
+          files_cache_ttl_ms: FILES_CACHE_TTL_MS,
+          cached_job_results_size: CACHED_JOB_RESULTS.size
+        }
+      });
+    } catch (err: any) {
+      return reply.status(502).send({ error: 'Studocu metrics unavailable: ' + err.message });
+    }
   });
 
   // Helper: Verification layer for Studocu URLs
@@ -154,6 +334,7 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
       }
 
       const url = canonicalizeStudocuUrl(rawInputUrl);
+      if (forceReload) invalidateFilesCache();
 
       // Fast pre-check: if doc ID exists in URL and not force_reload, check active files cache
       if (url && !forceReload) {
@@ -161,7 +342,7 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
         if (docIdMatch) {
           const docId = docIdMatch[1];
           try {
-            const filesRes = await safeJsonFetch(`${BACKEND_URL}/api/files`);
+            const filesRes = await getCachedFilesList();
             if (filesRes.status === 200 && Array.isArray(filesRes.data)) {
               const matched = filesRes.data.find((f: any) => matchesDocumentId(f, docId));
 
@@ -289,9 +470,72 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
         });
       }
       const { status, data } = await safeJsonFetch(`${BACKEND_URL}/api/status/${jobId}`);
+      if (status === 200 && data?.status === 'completed') {
+        invalidateFilesCache();
+      }
       return reply.status(status).send(data);
     } catch (err: any) {
       return reply.status(502).send({ error: 'Studocu engine unavailable: ' + err.message });
+    }
+  });
+
+  // 3b. Real-time Server-Sent Events progress stream
+  app.get('/api/v1/studocu/events/:jobId', async (req: FastifyRequest<{ Params: { jobId: string } }>, reply: FastifyReply) => {
+    const jobId = req.params.jobId;
+    if (jobId.startsWith('cached_')) {
+      const cachedResult = CACHED_JOB_RESULTS.get(jobId);
+      const pageCount = cachedResult?.pages || cachedResult?.pdf?.pages || 0;
+      const payload = {
+        id: jobId,
+        status: 'completed',
+        from_cache: true,
+        result: cachedResult,
+        progress: {
+          phase: 'completed',
+          current_page: pageCount,
+          total_pages: pageCount,
+          percent: 100,
+          message: 'Tài liệu đã có sẵn trên máy chủ'
+        },
+        logs: ['Tài liệu đã có sẵn trên máy chủ']
+      };
+      reply.raw.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no'
+      });
+      reply.raw.write(`data: ${JSON.stringify(payload)}\n\n`);
+      reply.raw.end();
+      return reply;
+    }
+
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/events/${encodeURIComponent(jobId)}`);
+      if (!res.ok) {
+        return reply.status(res.status).send({ error: 'Job not found' });
+      }
+      reply.raw.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no'
+      });
+      if (res.body) {
+        const stream = Readable.fromWeb(res.body as any);
+        req.raw.on('close', () => {
+          stream.destroy();
+        });
+        stream.on('error', () => {
+          if (!reply.raw.writableEnded) reply.raw.end();
+        });
+        stream.pipe(reply.raw);
+        return reply;
+      }
+      reply.raw.end();
+      return reply;
+    } catch (err: any) {
+      return reply.status(502).send({ error: 'Studocu SSE unavailable: ' + err.message });
     }
   });
 
@@ -308,7 +552,7 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
   // 5. List active files
   app.get('/api/v1/studocu/files', async (_req, reply: FastifyReply) => {
     try {
-      const { status, data } = await safeJsonFetch(`${BACKEND_URL}/api/files`);
+      const { status, data } = await getCachedFilesList();
       return reply.status(status).send(data);
     } catch (err: any) {
       return reply.status(502).send({ error: 'Studocu engine unavailable: ' + err.message });
@@ -335,6 +579,7 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filename: rawName })
       });
+      if (status >= 200 && status < 300) invalidateFilesCache();
       return reply.status(status).send(data);
     } catch (err: any) {
       return reply.status(502).send({ error: 'Studocu engine unavailable: ' + err.message });
@@ -354,6 +599,7 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filename: rawName })
       });
+      if (status >= 200 && status < 300) invalidateFilesCache();
       return reply.status(status).send(data);
     } catch (err: any) {
       return reply.status(502).send({ error: 'Studocu engine unavailable: ' + err.message });
@@ -374,6 +620,7 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ filename: rawName })
       });
+      if (status >= 200 && status < 300) invalidateFilesCache();
       return reply.status(status).send(data);
     } catch (err: any) {
       return reply.status(502).send({ error: 'Studocu engine unavailable: ' + err.message });
@@ -387,9 +634,43 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
   async function handleDocumentStream(req: FastifyRequest<{ Params?: { '*'?: string }; Querystring: { id?: string; file?: string } }>, reply: FastifyReply) {
     try {
       const pathFile = req.params?.['*'];
+      const effectiveFile = req.query.file || pathFile;
+
+      // Reject path traversal or hidden dotfiles before direct-disk or proxy lookup
+      let cleanCandidateName: string | null = null;
+      if (effectiveFile) {
+        cleanCandidateName = sanitizeRequestedFilename(effectiveFile);
+        if (!cleanCandidateName) {
+          return reply.status(400).send({ success: false, error: 'Tên tệp không hợp lệ' });
+        }
+      }
+
+      // Direct-from-disk fast path (zero Python proxy overhead + Range 206)
+      const downloadsDir = resolveStudocuDownloadsDir();
+      if (downloadsDir) {
+        if (!cleanCandidateName && req.query.id) {
+          try {
+            const filesRes = await getCachedFilesList();
+            if (filesRes.status === 200 && Array.isArray(filesRes.data)) {
+              const matched = filesRes.data.find((f: any) => f?.id === req.query.id);
+              if (matched?.name) {
+                cleanCandidateName = sanitizeRequestedFilename(matched.name);
+              }
+            }
+          } catch {
+            // Fall through to proxy backend
+          }
+        }
+        if (cleanCandidateName) {
+          const localPath = resolveSafeLocalFile(downloadsDir, cleanCandidateName);
+          if (localPath) {
+            return serveLocalFile(req, reply, localPath, cleanCandidateName, 'inline');
+          }
+        }
+      }
+
       const query = new URLSearchParams();
       if (req.query.id) query.set('id', req.query.id);
-      const effectiveFile = req.query.file || pathFile;
       if (effectiveFile) query.set('file', effectiveFile);
       if (req.query.id && !effectiveFile && !/^[0-9a-f]{16}$/i.test(req.query.id)) {
         query.set('file', req.query.id);
@@ -442,16 +723,6 @@ export async function studocuRoute(app: FastifyInstance): Promise<void> {
     }
   }
 
-function formatContentDisposition(filename: string): string {
-  const cleanName = path.basename(filename);
-  const asciiFallback = cleanName
-    .replace(/[^\x20-\x7E]/g, '_')
-    .replace(/["\\]/g, '_') || 'document';
-  const rfc5987Encoded = encodeURIComponent(cleanName)
-    .replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
-  return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${rfc5987Encoded}`;
-}
-
   app.get('/api/v1/studocu/stream', handleDocumentStream);
   app.get('/api/v1/studocu/stream/*', handleDocumentStream);
   app.head('/api/v1/studocu/stream', handleDocumentStream);
@@ -461,7 +732,21 @@ function formatContentDisposition(filename: string): string {
   const handleDownload = async (req: FastifyRequest<{ Params: { '*': string } }>, reply: FastifyReply) => {
     try {
       const filename = req.params['*'];
-      const res = await fetch(`${BACKEND_URL}/downloads/${encodeURIComponent(filename)}`);
+      const cleanName = sanitizeRequestedFilename(filename);
+      if (!cleanName) {
+        return reply.status(400).send({ success: false, error: 'Tên tệp không hợp lệ' });
+      }
+
+      // Direct-from-disk fast path (zero Python proxy overhead + Range 206)
+      const downloadsDir = resolveStudocuDownloadsDir();
+      if (downloadsDir) {
+        const localPath = resolveSafeLocalFile(downloadsDir, cleanName);
+        if (localPath) {
+          return serveLocalFile(req, reply, localPath, cleanName, 'attachment');
+        }
+      }
+
+      const res = await fetch(`${BACKEND_URL}/downloads/${encodeURIComponent(cleanName)}`);
       if (!res.ok) return reply.status(res.status).send('File not found');
 
       reply.status(res.status);

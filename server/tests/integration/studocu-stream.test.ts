@@ -1,4 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import { FastifyInstance } from 'fastify';
 import { buildApp } from '../../src/app.js';
 import { closeTaskQueue } from '../../src/queues/task.queue.js';
@@ -252,5 +255,94 @@ describe('Studocu Document Stream Hardened Headers', () => {
       payload: { url: 'https://www.studocu.vn/vn/course/nguyen-ly-ke-toan/12345' }
     });
     expect(courseRes.statusCode).toBe(400);
+  });
+
+  it('serves local PDFs directly from disk with Range 206, 416, and hardened headers', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'studocu-direct-'));
+    const sampleName = 'DirectDiskDoc - 999888777.pdf';
+    const sampleBytes = Buffer.from('%PDF-1.7\n0123456789abcdefghijklmnopqrstuvwxyz');
+    fs.writeFileSync(path.join(tmpDir, sampleName), sampleBytes);
+    const prevEnv = process.env.STUDOCU_DOWNLOADS_DIR;
+    process.env.STUDOCU_DOWNLOADS_DIR = tmpDir;
+
+    try {
+      // 1. Full direct-disk download
+      const dlFull = await app.inject({
+        method: 'GET',
+        url: `/api/v1/studocu/download/${encodeURIComponent(sampleName)}`
+      });
+      expect(dlFull.statusCode).toBe(200);
+      expect(dlFull.headers['x-studocu-serve']).toBe('direct-disk');
+      expect(dlFull.headers['content-type']).toBe('application/pdf');
+      expect(dlFull.headers['content-disposition']).toContain('attachment');
+      expect(dlFull.headers['cache-control']).toContain('no-store');
+      expect(dlFull.headers['cdn-cache-control']).toBe('no-store');
+      expect(dlFull.rawPayload.equals(sampleBytes)).toBe(true);
+
+      // 2. Partial Range 206 on /stream (strictly inline without filename=)
+      const streamRange = await app.inject({
+        method: 'GET',
+        url: `/api/v1/studocu/stream?file=${encodeURIComponent(sampleName)}`,
+        headers: { Range: 'bytes=0-9' }
+      });
+      expect(streamRange.statusCode).toBe(206);
+      expect(streamRange.headers['x-studocu-serve']).toBe('direct-disk');
+      expect(streamRange.headers['content-disposition']).toBe('inline');
+      expect(streamRange.headers['content-range']).toBe(`bytes 0-9/${sampleBytes.length}`);
+      expect(streamRange.rawPayload.toString('utf8')).toBe(sampleBytes.subarray(0, 10).toString('utf8'));
+
+      // 3. Out-of-range returns 416
+      const badRange = await app.inject({
+        method: 'GET',
+        url: `/api/v1/studocu/download/${encodeURIComponent(sampleName)}`,
+        headers: { Range: 'bytes=9999-10000' }
+      });
+      expect(badRange.statusCode).toBe(416);
+      expect(badRange.headers['content-range']).toBe(`bytes */${sampleBytes.length}`);
+    } finally {
+      if (prevEnv === undefined) delete process.env.STUDOCU_DOWNLOADS_DIR;
+      else process.env.STUDOCU_DOWNLOADS_DIR = prevEnv;
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects path traversal and hidden dotfiles on stream and download routes', async () => {
+    const r1 = await app.inject({ method: 'GET', url: '/api/v1/studocu/download/..%2F.env' });
+    expect(r1.statusCode).toBe(400);
+
+    const r2 = await app.inject({ method: 'GET', url: '/api/v1/studocu/download/.metadata.json' });
+    expect(r2.statusCode).toBe(400);
+
+    const r3 = await app.inject({ method: 'GET', url: '/api/v1/studocu/stream?file=..%2Fsecret.pdf' });
+    expect(r3.statusCode).toBe(400);
+  });
+
+  it('exposes /api/v1/studocu/metrics and SSE /api/v1/studocu/events for cached jobs', async () => {
+    global.fetch = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url.includes('/api/metrics')) {
+        return new Response(JSON.stringify({
+          active_jobs: 1,
+          queued_jobs: 0,
+          max_concurrent: 3,
+          max_active_per_client: 2,
+          browser: { cdp_ready: true, browser_rss_mb: 185.4 }
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return originalFetch(url, init);
+    });
+
+    const metricsRes = await app.inject({ method: 'GET', url: '/api/v1/studocu/metrics' });
+    expect(metricsRes.statusCode).toBe(200);
+    const metricsJson = JSON.parse(metricsRes.body);
+    expect(metricsJson.active_jobs).toBe(1);
+    expect(metricsJson.browser.cdp_ready).toBe(true);
+    expect(metricsJson.gateway).toBeDefined();
+    expect(metricsJson.gateway.files_cache_ttl_ms).toBe(3000);
+
+    const sseRes = await app.inject({ method: 'GET', url: '/api/v1/studocu/events/cached_doc123456' });
+    expect(sseRes.statusCode).toBe(200);
+    expect(sseRes.headers['content-type']).toContain('text/event-stream');
+    expect(sseRes.body).toContain('data: ');
+    expect(sseRes.body).toContain('"status":"completed"');
   });
 });

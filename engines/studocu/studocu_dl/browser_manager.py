@@ -20,6 +20,11 @@ from typing import Optional
 from .browser import BrowserProcess, find_browser_executable
 from .cdp import get_page_ws_url
 
+try:
+    import psutil
+except ImportError:
+    psutil = None
+
 
 class BrowserSessionManager:
     """Quản lý tiến trình Chromium chạy nền thường trực và đồng bộ session."""
@@ -49,6 +54,8 @@ class BrowserSessionManager:
         self._browser_proc: Optional[BrowserProcess] = None
         self.job_lock = threading.RLock()
         self._init_lock = threading.RLock()
+        self._jobs_served = 0
+        self._last_started_at = 0.0
 
     @classmethod
     def get_instance(
@@ -106,11 +113,77 @@ class BrowserSessionManager:
             t_start = time.time()
             while time.time() - t_start < 45.0:
                 if self.is_cdp_ready():
+                    self._last_started_at = time.time()
                     print("  ✨ [BrowserManager] Chromium Daemon đã sẵn sàng nhận lệnh CDP!", flush=True)
                     return
                 time.sleep(0.3)
 
             raise TimeoutError(f"Không thể kết nối cổng CDP {self.port} của Chromium sau 45 giây.")
+
+    def record_job_completed(self) -> int:
+        """Ghi nhận số tác vụ đã phục vụ kể từ lần khởi động Chromium gần nhất."""
+        with self._init_lock:
+            self._jobs_served += 1
+            return self._jobs_served
+
+    def get_browser_rss_mb(self) -> float:
+        """Đo tổng RAM (RSS, MB) của tiến trình Chromium chính và toàn bộ tiến trình con."""
+        if not psutil or not self._browser_proc or not self._browser_proc.is_alive():
+            return 0.0
+        proc_obj = getattr(self._browser_proc, "process", None)
+        pid = getattr(proc_obj, "pid", None)
+        if not pid:
+            return 0.0
+        try:
+            root = psutil.Process(pid)
+            total_bytes = root.memory_info().rss
+            for child in root.children(recursive=True):
+                try:
+                    total_bytes += child.memory_info().rss
+                except Exception:
+                    pass
+            return round(total_bytes / (1024 * 1024), 1)
+        except Exception:
+            return 0.0
+
+    def get_health_metrics(self) -> dict:
+        """Trả về thông số sức khỏe Chromium cho endpoint /api/metrics."""
+        proc_obj = getattr(self._browser_proc, "process", None) if self._browser_proc else None
+        return {
+            "cdp_ready": self.is_cdp_ready(),
+            "browser_pid": getattr(proc_obj, "pid", None),
+            "browser_rss_mb": self.get_browser_rss_mb(),
+            "jobs_served": self._jobs_served,
+            "uptime_sec": round(time.time() - self._last_started_at, 1) if self._last_started_at else 0.0,
+        }
+
+    def maybe_recycle_if_idle(self, max_jobs: int = 40, max_rss_mb: float = 750.0) -> bool:
+        """Tự động tái khởi động Chromium khi rảnh nếu đã phục vụ nhiều job hoặc RAM vượt ngưỡng."""
+        with self._init_lock:
+            rss_mb = self.get_browser_rss_mb()
+            if self._jobs_served < max_jobs and rss_mb < max_rss_mb:
+                return False
+            print(
+                f"  ♻️ [BrowserManager] Tự động làm mới Warm Chromium khi rảnh "
+                f"(jobs={self._jobs_served}, rss={rss_mb}MB)...",
+                flush=True,
+            )
+            if self._browser_proc:
+                try:
+                    self._browser_proc.stop()
+                except Exception:
+                    pass
+                self._browser_proc = None
+            self._jobs_served = 0
+
+        def _restart():
+            try:
+                self.ensure_browser_running()
+            except Exception as exc:
+                print(f"  ⚠️ [BrowserManager] Lỗi khởi động lại sau recycle: {exc}", flush=True)
+
+        threading.Thread(target=_restart, name="studocu-chromium-recycle", daemon=True).start()
+        return True
 
     async def get_ws_url(self) -> str:
         """Lấy WebSocket URL kết nối tới tab trang web."""

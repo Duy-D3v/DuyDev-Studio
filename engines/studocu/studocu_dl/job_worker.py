@@ -8,6 +8,7 @@ Quản lý hàng đợi, worker pool song song (tối đa 2 tác vụ) và bộ 
 import asyncio
 import hashlib
 import json
+import os
 import re
 import threading
 import time
@@ -28,12 +29,32 @@ except ImportError:
 JOBS: Dict[str, dict] = {}
 ACTIVE_DOWNLOADERS: Dict[str, StudocuDownloader] = {}
 
-# CẤU HÌNH CONCURRENCY WORKER POOL
-MAX_CONCURRENT_DOWNLOADS = 3
-DOWNLOAD_SEMAPHORE = threading.Semaphore(MAX_CONCURRENT_DOWNLOADS)
+# CẤU HÌNH CONCURRENCY WORKER POOL & FAIR SCHEDULER (PER-CLIENT LIMIT)
+try:
+    MAX_CONCURRENT_DOWNLOADS = max(1, min(6, int(os.environ.get("STUDOCU_MAX_CONCURRENCY", "3"))))
+except ValueError:
+    MAX_CONCURRENT_DOWNLOADS = 3
+try:
+    MAX_ACTIVE_PER_CLIENT = max(
+        1, min(MAX_CONCURRENT_DOWNLOADS, int(os.environ.get("STUDOCU_MAX_ACTIVE_PER_CLIENT", "2")))
+    )
+except ValueError:
+    MAX_ACTIVE_PER_CLIENT = min(2, MAX_CONCURRENT_DOWNLOADS)
+
 QUEUE_LOCK = threading.RLock()
+QUEUE_CONDITION = threading.Condition(QUEUE_LOCK)
 ACTIVE_JOB_IDS: Set[str] = set()
+ACTIVE_BY_CLIENT: Dict[str, int] = {}
+JOB_CLIENT_MAP: Dict[str, str] = {}
 WAITING_QUEUE: list[str] = []
+
+METRICS_LOCK = threading.Lock()
+METRICS_COUNTERS: Dict[str, int] = {
+    "cache_hits": 0,
+    "dedup_hits": 0,
+    "completed": 0,
+    "failed": 0,
+}
 
 # ĐIỀU PHỐI CHỐNG TẢI TRÙNG LẶP (IN-FLIGHT URL DEDUPLICATION)
 IN_FLIGHT_LOCK = threading.RLock()
@@ -41,6 +62,158 @@ IN_FLIGHT_JOBS: Dict[str, str] = {}
 IN_FLIGHT_EVENTS: Dict[str, threading.Event] = {}
 
 CACHE_LOCK = threading.Lock()
+
+
+def _get_client_key(downloaded_by: Optional[dict]) -> str:
+    if isinstance(downloaded_by, dict):
+        return str(downloaded_by.get("ip") or downloaded_by.get("name") or "anonymous").strip() or "anonymous"
+    return "anonymous"
+
+
+def _bump_metric(name: str) -> None:
+    with METRICS_LOCK:
+        METRICS_COUNTERS[name] = METRICS_COUNTERS.get(name, 0) + 1
+
+
+def _can_start_locked(job_id: str, client_key: str) -> bool:
+    """Cho phép chạy khi còn slot tổng, user chưa vượt trần per-client, và không có job hợp lệ đứng trước."""
+    if len(ACTIVE_JOB_IDS) >= MAX_CONCURRENT_DOWNLOADS:
+        return False
+    if ACTIVE_BY_CLIENT.get(client_key, 0) >= MAX_ACTIVE_PER_CLIENT:
+        return False
+    for queued_id in WAITING_QUEUE:
+        if queued_id == job_id:
+            return True
+        queued_job = JOBS.get(queued_id)
+        if not queued_job or queued_job.get("status") == "cancelled":
+            continue
+        q_client = JOB_CLIENT_MAP.get(queued_id, "anonymous")
+        if ACTIVE_BY_CLIENT.get(q_client, 0) < MAX_ACTIVE_PER_CLIENT:
+            return False
+    return True
+
+
+def _acquire_slot(job_id: str, job: dict, client_key: str) -> bool:
+    """Xếp hàng công bằng (FIFO theo client đủ điều kiện) và nhận slot thực thi."""
+    with QUEUE_CONDITION:
+        JOB_CLIENT_MAP[job_id] = client_key
+        if job.get("status") == "cancelled":
+            JOB_CLIENT_MAP.pop(job_id, None)
+            return False
+        if not _can_start_locked(job_id, client_key):
+            if job_id not in WAITING_QUEUE:
+                WAITING_QUEUE.append(job_id)
+            queue_pos = WAITING_QUEUE.index(job_id) + 1
+            job["status"] = "queued"
+            job["progress"] = {
+                "phase": "queued",
+                "current_page": 0,
+                "total_pages": 0,
+                "percent": 0,
+                "message": f"Đang trong hàng đợi (#{queue_pos})",
+            }
+            if ACTIVE_BY_CLIENT.get(client_key, 0) >= MAX_ACTIVE_PER_CLIENT:
+                job["logs"].append(
+                    f"⏳ Bạn đang có {ACTIVE_BY_CLIENT.get(client_key, 0)}/{MAX_ACTIVE_PER_CLIENT} tác vụ song song. "
+                    f"Tác vụ này tạm xếp hàng (Vị trí: #{queue_pos}) để ưu tiên công bằng cho người dùng khác..."
+                )
+            else:
+                job["logs"].append(
+                    f"⏳ Tất cả luồng tải đang bận ({len(ACTIVE_JOB_IDS)}/{MAX_CONCURRENT_DOWNLOADS} tác vụ đang chạy). "
+                    f"Bạn đang ở hàng đợi (Vị trí: #{queue_pos}), hệ thống sẽ tự động bắt đầu ngay khi có luồng trống..."
+                )
+            while not _can_start_locked(job_id, client_key):
+                if job.get("status") == "cancelled":
+                    if job_id in WAITING_QUEUE:
+                        WAITING_QUEUE.remove(job_id)
+                    JOB_CLIENT_MAP.pop(job_id, None)
+                    QUEUE_CONDITION.notify_all()
+                    return False
+                QUEUE_CONDITION.wait(timeout=1.0)
+                if job_id in WAITING_QUEUE:
+                    new_pos = WAITING_QUEUE.index(job_id) + 1
+                    if isinstance(job.get("progress"), dict):
+                        job["progress"]["message"] = f"Đang trong hàng đợi (#{new_pos})"
+        if job_id in WAITING_QUEUE:
+            WAITING_QUEUE.remove(job_id)
+        if job.get("status") == "cancelled":
+            JOB_CLIENT_MAP.pop(job_id, None)
+            QUEUE_CONDITION.notify_all()
+            return False
+        ACTIVE_JOB_IDS.add(job_id)
+        ACTIVE_BY_CLIENT[client_key] = ACTIVE_BY_CLIENT.get(client_key, 0) + 1
+        return True
+
+
+def _release_slot(job_id: str, client_key: str) -> int:
+    """Giải phóng slot, giảm bộ đếm per-client và đánh thức các luồng đang chờ."""
+    with QUEUE_CONDITION:
+        was_active = job_id in ACTIVE_JOB_IDS
+        ACTIVE_JOB_IDS.discard(job_id)
+        if was_active:
+            cur = ACTIVE_BY_CLIENT.get(client_key, 0)
+            if cur <= 1:
+                ACTIVE_BY_CLIENT.pop(client_key, None)
+            else:
+                ACTIVE_BY_CLIENT[client_key] = cur - 1
+        if job_id in WAITING_QUEUE:
+            WAITING_QUEUE.remove(job_id)
+        JOB_CLIENT_MAP.pop(job_id, None)
+        remaining = len(ACTIVE_JOB_IDS)
+        QUEUE_CONDITION.notify_all()
+        return remaining
+
+
+def prune_old_jobs(max_keep: int = 200, max_age_sec: float = 7200.0) -> int:
+    """Dọn các job đã kết thúc quá lâu khỏi RAM để tránh rò rỉ bộ nhớ."""
+    now = time.time()
+    terminal_states = ("completed", "failed", "cancelled")
+    removable = []
+    for jid, jdata in list(JOBS.items()):
+        if not isinstance(jdata, dict):
+            continue
+        if jdata.get("status") in terminal_states:
+            age = now - float(jdata.get("created_at") or now)
+            removable.append((age, jid))
+    removable.sort(reverse=True)
+    removed = 0
+    for age, jid in removable:
+        if age >= max_age_sec or len(JOBS) > max_keep:
+            JOBS.pop(jid, None)
+            removed += 1
+    return removed
+
+
+def get_worker_metrics() -> dict:
+    """Trả về thông số hiệu năng & hàng đợi thời gian thực cho /api/metrics."""
+    with QUEUE_LOCK:
+        active = len(ACTIVE_JOB_IDS)
+        queued = len(WAITING_QUEUE)
+        per_client = dict(ACTIVE_BY_CLIENT)
+    with IN_FLIGHT_LOCK:
+        in_flight = len(IN_FLIGHT_JOBS)
+    with METRICS_LOCK:
+        counters = dict(METRICS_COUNTERS)
+    browser_info = {}
+    try:
+        bm = BrowserSessionManager._instance
+        if bm is not None:
+            browser_info = bm.get_health_metrics()
+        else:
+            browser_info = {"cdp_ready": False, "browser_pid": None, "browser_rss_mb": 0.0, "jobs_served": 0, "uptime_sec": 0.0}
+    except Exception:
+        pass
+    return {
+        "active_jobs": active,
+        "queued_jobs": queued,
+        "max_concurrent": MAX_CONCURRENT_DOWNLOADS,
+        "max_active_per_client": MAX_ACTIVE_PER_CLIENT,
+        "active_by_client": per_client,
+        "in_flight_docs": in_flight,
+        "total_jobs_in_memory": len(JOBS),
+        **counters,
+        "browser": browser_info,
+    }
 
 
 def extract_studocu_doc_id(url: str) -> str:
@@ -221,6 +394,8 @@ def run_download_job(
                 except Exception:
                     pass
             job["logs"].append(f"Tài liệu đã có sẵn trên máy chủ: '{cached_result.get('title')}'")
+            _bump_metric("cache_hits")
+            prune_old_jobs()
             return
 
     # 2. CHỐNG TẢI TRÙNG LẶP (IN-FLIGHT URL DEDUPLICATION)
@@ -274,6 +449,7 @@ def run_download_job(
                     job["logs"].append(
                         f"✅ Tải thành công từ luồng chia sẻ [{primary_job_id}]: '{primary_job.get('result', {}).get('title', '')}'!"
                     )
+                    _bump_metric("dedup_hits")
                     if downloaded_by:
                         try:
                             from .storage import DocumentStore
@@ -302,133 +478,126 @@ def run_download_job(
                 job["logs"].append("⚠️ Tiến trình liên kết bị gián đoạn, tự động chuyển tiếp luồng tải...")
                 continue
 
+    client_key = _get_client_key(downloaded_by)
+    browser_manager = None
     try:
-        # 3. XẾP HÀNG ĐỢI NẾU HỆ THỐNG ĐANG BẬN
-        with QUEUE_LOCK:
-            if len(ACTIVE_JOB_IDS) >= MAX_CONCURRENT_DOWNLOADS:
-                if job_id not in WAITING_QUEUE:
-                    WAITING_QUEUE.append(job_id)
-                queue_pos = WAITING_QUEUE.index(job_id) + 1
-                job["status"] = "queued"
-                job["progress"] = {
-                    "phase": "queued",
-                    "current_page": 0,
-                    "total_pages": 0,
-                    "percent": 0,
-                    "message": f"Đang trong hàng đợi (#{queue_pos})",
-                }
-                job["logs"].append(
-                    f"⏳ Tất cả luồng tải đang bận ({len(ACTIVE_JOB_IDS)}/{MAX_CONCURRENT_DOWNLOADS} tác vụ đang chạy). "
-                    f"Bạn đang ở hàng đợi (Vị trí: #{queue_pos}), hệ thống sẽ tự động bắt đầu ngay khi có luồng trống..."
-                )
+        # 3 & 4. HÀNG ĐỢI CÔNG BẰNG (PER-CLIENT LIMIT) & THỰC THI
+        if not _acquire_slot(job_id, job, client_key):
+            return
 
-        # 4. NHẬN LUỒNG VÀ THỰC THI (Tối đa 3 tác vụ song song)
-        with DOWNLOAD_SEMAPHORE:
-            with QUEUE_LOCK:
-                if job_id in WAITING_QUEUE:
-                    WAITING_QUEUE.remove(job_id)
-                if job.get("status") == "cancelled":
-                    return
-                ACTIVE_JOB_IDS.add(job_id)
+        job["status"] = "running"
+        job["logs"].append("⚡ Đã nhận luồng tải từ hệ thống! Đang mở Tab ảo...")
 
-            job["status"] = "running"
-            job["logs"].append("⚡ Đã nhận luồng tải từ hệ thống! Đang mở Tab ảo...")
+        downloader = None
+        try:
+            # Sử dụng singleton BrowserSessionManager để giữ kết nối và session Cloudflare sống mãi
+            browser_manager = BrowserSessionManager.get_instance(
+                port=9222,
+                profile_dir=str(downloads_dir / ".session"),
+            )
 
             try:
-                # Sử dụng singleton BrowserSessionManager để giữ kết nối và session Cloudflare sống mãi
-                browser_manager = BrowserSessionManager.get_instance(
-                    port=9222,
-                    profile_dir=str(downloads_dir / ".session"),
-                )
+                browser_manager.ensure_browser_running()
+            except Exception as e:
+                job["status"] = "failed"
+                job["error"] = f"Không thể kết nối trình duyệt nền: {e}"
+                job["logs"].append(f"❌ LỖI KHỞI ĐỘNG TRÌNH DUYỆT: {e}")
+                _bump_metric("failed")
+                return
 
-                try:
-                    browser_manager.ensure_browser_running()
-                except Exception as e:
-                    job["status"] = "failed"
-                    job["error"] = f"Không thể kết nối trình duyệt nền: {e}"
-                    job["logs"].append(f"❌ LỖI KHỞI ĐỘNG TRÌNH DUYỆT: {e}")
-                    return
+            downloader = StudocuDownloader(
+                url=url,
+                output_dir=str(downloads_dir),
+                fmt=fmt,
+                timeout=timeout,
+                cookie=cookie,
+                progress_callback=on_progress,
+                port=browser_manager.port,
+                profile_dir=str(browser_manager.profile_dir),
+                keep_browser_alive=True,
+            )
+            ACTIVE_DOWNLOADERS[job_id] = downloader
 
-                downloader = StudocuDownloader(
-                    url=url,
-                    output_dir=str(downloads_dir),
-                    fmt=fmt,
-                    timeout=timeout,
-                    cookie=cookie,
-                    progress_callback=on_progress,
-                    port=browser_manager.port,
-                    profile_dir=str(browser_manager.profile_dir),
-                    keep_browser_alive=True,
-                )
-                ACTIVE_DOWNLOADERS[job_id] = downloader
+            res = asyncio.run(downloader.run())
 
-                res = asyncio.run(downloader.run())
+            # Tạo download URL cho từng file
+            if "pdf" in res:
+                pdf_path = Path(res["pdf"]["path"])
+                pdf_name = pdf_path.name
+                quoted_name = urllib.parse.quote(pdf_name)
+                doc_id_val = get_doc_id(pdf_name)
+                stream_url = f"/api/document-stream?id={doc_id_val}"
+                viewer_url = f"/pdfjs/web/viewer.html?file={urllib.parse.quote(stream_url, safe='')}"
+                res["pdf"]["id"] = doc_id_val
+                res["pdf"]["name"] = pdf_name
+                res["pdf"]["download_url"] = f"/downloads/{quoted_name}"
+                res["pdf"]["view_url"] = f"/view/{quoted_name}"
+                res["pdf"]["stream_url"] = stream_url
+                res["pdf"]["viewer_url"] = viewer_url
+            if "md" in res:
+                md_path = Path(res["md"]["path"])
+                md_name = md_path.name
+                quoted_md = urllib.parse.quote(md_name)
+                res["md"]["name"] = md_name
+                res["md"]["download_url"] = f"/downloads/{quoted_md}"
+                res["md"]["view_url"] = f"/view/{quoted_md}"
 
-                # Tạo download URL cho từng file
-                if "pdf" in res:
-                    pdf_path = Path(res["pdf"]["path"])
-                    pdf_name = pdf_path.name
-                    quoted_name = urllib.parse.quote(pdf_name)
-                    doc_id_val = get_doc_id(pdf_name)
-                    stream_url = f"/api/document-stream?id={doc_id_val}"
-                    viewer_url = f"/pdfjs/web/viewer.html?file={urllib.parse.quote(stream_url, safe='')}"
-                    res["pdf"]["id"] = doc_id_val
-                    res["pdf"]["name"] = pdf_name
-                    res["pdf"]["download_url"] = f"/downloads/{quoted_name}"
-                    res["pdf"]["view_url"] = f"/view/{quoted_name}"
-                    res["pdf"]["stream_url"] = stream_url
-                    res["pdf"]["viewer_url"] = viewer_url
-                if "md" in res:
-                    md_path = Path(res["md"]["path"])
-                    md_name = md_path.name
-                    quoted_md = urllib.parse.quote(md_name)
-                    res["md"]["name"] = md_name
-                    res["md"]["download_url"] = f"/downloads/{quoted_md}"
-                    res["md"]["view_url"] = f"/view/{quoted_md}"
+            # Chỉ lưu vào bộ nhớ đệm cục bộ khi tài liệu đã đạt kiểm định toàn vẹn
+            if (res.get("integrity") or {}).get("verified", True):
+                save_cached_document(url, res, downloads_dir)
 
-                # Chỉ lưu vào bộ nhớ đệm cục bộ khi tài liệu đã đạt kiểm định toàn vẹn
-                if (res.get("integrity") or {}).get("verified", True):
-                    save_cached_document(url, res, downloads_dir)
+            pages_val = res.get("pages")
+            # Đăng ký tài liệu vào hệ thống lưu trữ DocumentStore
+            try:
+                from .storage import DocumentStore
+                store = DocumentStore.get_instance()
+                if pages_val is None and "pdf" in res and isinstance(res["pdf"], dict):
+                    pages_val = res["pdf"].get("pages")
 
-                # Đăng ký tài liệu vào hệ thống lưu trữ DocumentStore
-                try:
-                    from .storage import DocumentStore
-                    store = DocumentStore.get_instance()
-                    pages_val = res.get("pages")
-                    if pages_val is None and "pdf" in res and isinstance(res["pdf"], dict):
-                        pages_val = res["pdf"].get("pages")
+                if "pdf" in res and res["pdf"].get("path"):
+                    store.register_document(
+                        file_path=Path(res["pdf"]["path"]),
+                        url=url,
+                        title=res.get("title", ""),
+                        pages=pages_val,
+                        downloaded_by=downloaded_by,
+                    )
+                if "md" in res and res["md"].get("path"):
+                    store.register_document(
+                        file_path=Path(res["md"]["path"]),
+                        url=url,
+                        title=res.get("title", ""),
+                        pages=None,
+                        downloaded_by=downloaded_by,
+                    )
+            except Exception as store_err:
+                print(f"[DocumentStore] Warning: Không thể đăng ký metadata: {store_err}", flush=True)
 
-                    if "pdf" in res and res["pdf"].get("path"):
-                        store.register_document(
-                            file_path=Path(res["pdf"]["path"]),
-                            url=url,
-                            title=res.get("title", ""),
-                            pages=pages_val,
-                            downloaded_by=downloaded_by,
-                        )
-                    if "md" in res and res["md"].get("path"):
-                        store.register_document(
-                            file_path=Path(res["md"]["path"]),
-                            url=url,
-                            title=res.get("title", ""),
-                            pages=None,
-                            downloaded_by=downloaded_by,
-                        )
-                except Exception as store_err:
-                    print(f"[DocumentStore] Warning: Không thể đăng ký metadata: {store_err}", flush=True)
-
-                job["result"] = res
-                job["status"] = "completed"
-                pages_final = res.get("pdf", {}).get("pages") or pages_val or 0
-                job["progress"] = {
-                    "phase": "completed",
-                    "current_page": pages_final,
-                    "total_pages": pages_final,
-                    "percent": 100,
-                    "message": f"Tải hoàn tất ({pages_final} trang)",
-                }
-                job["logs"].append(f"✅ Tải thành công tài liệu: '{res.get('title')}'!")
-            except asyncio.CancelledError:
+            job["result"] = res
+            job["status"] = "completed"
+            pages_final = res.get("pdf", {}).get("pages") or pages_val or 0
+            job["progress"] = {
+                "phase": "completed",
+                "current_page": pages_final,
+                "total_pages": pages_final,
+                "percent": 100,
+                "message": f"Tải hoàn tất ({pages_final} trang)",
+            }
+            job["logs"].append(f"✅ Tải thành công tài liệu: '{res.get('title')}'!")
+            _bump_metric("completed")
+            browser_manager.record_job_completed()
+        except asyncio.CancelledError:
+            job["status"] = "cancelled"
+            job["progress"] = {
+                "phase": "cancelled",
+                "current_page": 0,
+                "total_pages": 0,
+                "percent": 0,
+                "message": "Tiến trình đã bị người dùng hủy",
+            }
+            job["logs"].append("🛑 Tiến trình đã hủy thành công.")
+        except Exception as e:
+            if job.get("status") == "cancelled" or (downloader and getattr(downloader, "is_cancelled", False)):
                 job["status"] = "cancelled"
                 job["progress"] = {
                     "phase": "cancelled",
@@ -438,32 +607,27 @@ def run_download_job(
                     "message": "Tiến trình đã bị người dùng hủy",
                 }
                 job["logs"].append("🛑 Tiến trình đã hủy thành công.")
-            except Exception as e:
-                if job.get("status") == "cancelled" or (downloader and getattr(downloader, "is_cancelled", False)):
-                    job["status"] = "cancelled"
-                    job["progress"] = {
-                        "phase": "cancelled",
-                        "current_page": 0,
-                        "total_pages": 0,
-                        "percent": 0,
-                        "message": "Tiến trình đã bị người dùng hủy",
-                    }
-                    job["logs"].append("🛑 Tiến trình đã hủy thành công.")
-                else:
-                    job["status"] = "failed"
-                    job["error"] = str(e)
-                    job["progress"] = {
-                        "phase": "failed",
-                        "current_page": 0,
-                        "total_pages": 0,
-                        "percent": 0,
-                        "message": f"Lỗi: {e}",
-                    }
-                    job["logs"].append(f"❌ THẤT BẠI: {e}")
-            finally:
-                ACTIVE_DOWNLOADERS.pop(job_id, None)
-                with QUEUE_LOCK:
-                    ACTIVE_JOB_IDS.discard(job_id)
+            else:
+                job["status"] = "failed"
+                job["error"] = str(e)
+                job["progress"] = {
+                    "phase": "failed",
+                    "current_page": 0,
+                    "total_pages": 0,
+                    "percent": 0,
+                    "message": f"Lỗi: {e}",
+                }
+                job["logs"].append(f"❌ THẤT BẠI: {e}")
+                _bump_metric("failed")
+        finally:
+            ACTIVE_DOWNLOADERS.pop(job_id, None)
+            remaining_active = _release_slot(job_id, client_key)
+            prune_old_jobs()
+            if browser_manager is not None and remaining_active == 0:
+                try:
+                    browser_manager.maybe_recycle_if_idle()
+                except Exception:
+                    pass
     finally:
         with IN_FLIGHT_LOCK:
             if IN_FLIGHT_JOBS.get(doc_id) == job_id:
@@ -486,11 +650,22 @@ def cancel_job(job_id: str) -> bool:
             downloader.cancel()
         except Exception:
             pass
-    with QUEUE_LOCK:
+    with QUEUE_CONDITION:
+        was_active = job_id in ACTIVE_JOB_IDS
+        ACTIVE_JOB_IDS.discard(job_id)
+        if was_active:
+            c_key = JOB_CLIENT_MAP.get(job_id)
+            if c_key:
+                cur = ACTIVE_BY_CLIENT.get(c_key, 0)
+                if cur <= 1:
+                    ACTIVE_BY_CLIENT.pop(c_key, None)
+                else:
+                    ACTIVE_BY_CLIENT[c_key] = cur - 1
         if job_id in WAITING_QUEUE:
             try:
                 WAITING_QUEUE.remove(job_id)
             except ValueError:
                 pass
-        ACTIVE_JOB_IDS.discard(job_id)
+        JOB_CLIENT_MAP.pop(job_id, None)
+        QUEUE_CONDITION.notify_all()
     return True
