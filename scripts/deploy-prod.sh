@@ -17,10 +17,10 @@ npx prisma generate
 npx prisma db push --skip-generate
 npm run build
 
-echo "🔄 [PROD DEPLOY] Restarting dd-studio.service and companion Python daemons..."
+echo "🔄 [PROD DEPLOY] Restarting Studocu container & dd-studio.service..."
 pkill -f 'engines/scribd/daemon.py' || true
 pkill -f 'engines/studocu/daemon.py' || true
-pkill -f 'node dist/app.js' || true
+pkill -f 'studocu_dl\.server' || true
 
 if docker ps -a --format '{{.Names}}' | grep -qx 'studocu-dl' && [ -d /home/anhduy/dd-studio/engines/studocu/studocu_dl ]; then
   echo "🐳 [PROD DEPLOY] Syncing Studocu engine into studocu-dl Docker container..."
@@ -28,7 +28,13 @@ if docker ps -a --format '{{.Names}}' | grep -qx 'studocu-dl' && [ -d /home/anhd
   docker cp /home/anhduy/dd-studio/engines/studocu/studocu_dl/. studocu-dl:/app/studocu_dl/
   docker exec studocu-dl rm -rf /app/studocu_dl/__pycache__ || true
   docker restart studocu-dl || true
+  for i in $(seq 1 15); do
+    curl -sf http://127.0.0.1:8090/api/files >/dev/null 2>&1 && break
+    sleep 1
+  done
 fi
+
+pkill -f 'node dist/app.js' || true
 sleep 6
 
 echo "✅ [PROD DEPLOY] Complete! Service status:"
