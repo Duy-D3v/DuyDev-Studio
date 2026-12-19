@@ -130,7 +130,7 @@ class BrowserSessionManager:
         """Đo tổng RAM (RSS, MB) của tiến trình Chromium chính và toàn bộ tiến trình con."""
         if not psutil or not self._browser_proc or not self._browser_proc.is_alive():
             return 0.0
-        proc_obj = getattr(self._browser_proc, "process", None)
+        proc_obj = getattr(self._browser_proc, "proc", None) or getattr(self._browser_proc, "process", None)
         pid = getattr(proc_obj, "pid", None)
         if not pid:
             return 0.0
@@ -148,7 +148,7 @@ class BrowserSessionManager:
 
     def get_health_metrics(self) -> dict:
         """Trả về thông số sức khỏe Chromium cho endpoint /api/metrics."""
-        proc_obj = getattr(self._browser_proc, "process", None) if self._browser_proc else None
+        proc_obj = (getattr(self._browser_proc, "proc", None) or getattr(self._browser_proc, "process", None)) if self._browser_proc else None
         return {
             "cdp_ready": self.is_cdp_ready(),
             "browser_pid": getattr(proc_obj, "pid", None),
