@@ -136,12 +136,17 @@ class BrowserSessionManager:
             return 0.0
         try:
             root = psutil.Process(pid)
-            total_bytes = root.memory_info().rss
-            for child in root.children(recursive=True):
+            procs = [root] + root.children(recursive=True)
+            total_bytes = 0
+            for proc in procs:
                 try:
-                    total_bytes += child.memory_info().rss
+                    mi = proc.memory_full_info()
+                    total_bytes += getattr(mi, "pss", mi.rss)
                 except Exception:
-                    pass
+                    try:
+                        total_bytes += proc.memory_info().rss
+                    except Exception:
+                        pass
             return round(total_bytes / (1024 * 1024), 1)
         except Exception:
             return 0.0
