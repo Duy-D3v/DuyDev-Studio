@@ -415,7 +415,7 @@ export function showUpdateNotificationCenter(waitingWorker, options = {}) {
               <h3 style="font-weight: 600; font-size: 1.0625rem; color: var(--ds-up-text-primary); margin: 0; letter-spacing: -0.015em; line-height: 1.25;">Đã có bản cập nhật mới</h3>
               <span style="font-size: 0.6875rem; font-weight: 500; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0.125rem 0.5rem; border-radius: 980px; background: var(--ds-up-badge-bg); border: var(--ds-up-badge-border); color: var(--ds-up-badge-color);">${displayVer}</span>
             </div>
-            <p style="font-size: 0.8125rem; color: var(--ds-up-text-secondary); margin: 0.25rem 0 0 0; line-height: 1.38; letter-spacing: -0.005em;">DuyDev Studio phiên bản mới đã sẵn sàng cài đặt.</p>
+            <p style="font-size: 0.8125rem; color: var(--ds-up-text-secondary); margin: 0.25rem 0 0 0; line-height: 1.38; letter-spacing: -0.005em;">DuyD3vStudio phiên bản mới đã sẵn sàng cài đặt.</p>
           </div>
         </div>
         <!-- Circular Close Button -->

@@ -59,7 +59,7 @@ describe('UI Hygiene, Option C Mobile Layouts & Ergonomic Touch Targets (Task 4.
     });
 
     it('Header.js must hide branding text on <420px via hidden xs:inline', () => {
-      expect(headerContent).toMatch(/class="[^"]*hidden\s+xs:inline[^"]*"\s*>\s*DuyDev Studio/);
+      expect(headerContent).toMatch(/class="[^"]*hidden\s+xs:inline[^"]*"\s*>\s*DuyD3vStudio/);
     });
 
     it('Header.js must preserve #headerProfileDot and hide profile text label on <420px', () => {
@@ -69,7 +69,7 @@ describe('UI Hygiene, Option C Mobile Layouts & Ergonomic Touch Targets (Task 4.
     });
 
     it('Header.js logo and action buttons must enforce min-w-[44px] min-h-[44px]', () => {
-      expect(headerContent).toMatch(/aria-label="Về trang chủ DuyDev Studio"[^>]*min-w-\[44px\]\s+min-h-\[44px\]/);
+      expect(headerContent).toMatch(/aria-label="Về trang chủ DuyD3vStudio"[^>]*min-w-\[44px\]\s+min-h-\[44px\]/);
       expect(headerContent).toMatch(/id="btnMobileSearchToggle"[^>]*min-w-\[44px\]\s+min-h-\[44px\]/);
       expect(headerContent).toMatch(/href="#storage"[^>]*min-w-\[44px\]\s+min-h-\[44px\]/);
       expect(headerContent).toMatch(/href="#history"[^>]*min-w-\[44px\]\s+min-h-\[44px\]/);

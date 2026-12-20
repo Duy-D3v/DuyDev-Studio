@@ -76,9 +76,9 @@ export function renderHeader() {
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 min-w-0">
         
         <!-- Left: Clean Branding -->
-        <a href="#" aria-label="Về trang chủ DuyDev Studio" class="flex items-center gap-2 sm:gap-3 cursor-pointer select-none shrink-0 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl min-w-[44px] min-h-[44px]">
-          <img src="src/assets/logo-ds.svg?v=22.12" alt="DuyDev Studio" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-contain transition-all duration-200 group-hover:scale-105 group-hover:ring-2 group-hover:ring-orange-500/30 group-hover:shadow-md group-hover:shadow-orange-500/10 shrink-0" />
-          <span class="hidden xs:inline font-bold text-xs sm:text-base lg:text-lg tracking-tight text-zinc-900 dark:text-white whitespace-nowrap">DuyDev Studio</span>
+        <a href="#" aria-label="Về trang chủ DuyD3vStudio" class="flex items-center gap-2 sm:gap-3 cursor-pointer select-none shrink-0 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl min-w-[44px] min-h-[44px]">
+          <img src="src/assets/logo-ds.svg?v=26.0" alt="DuyD3vStudio" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-contain transition-all duration-200 group-hover:scale-105 group-hover:ring-2 group-hover:ring-indigo-500/30 group-hover:shadow-md group-hover:shadow-indigo-500/15 shrink-0" />
+          <span class="hidden xs:inline font-bold text-xs sm:text-base lg:text-lg tracking-tight text-zinc-900 dark:text-white whitespace-nowrap">DuyD3vStudio</span>
         </a>
 
         <!-- Center: Minimalist Search Bar (Desktop - Apple Sequoia Frosted Glass) -->

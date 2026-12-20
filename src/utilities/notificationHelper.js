@@ -97,7 +97,7 @@ export function openNotificationSettings() {
 export function showNotification(title, message, options = {}) {
   if (typeof window === 'undefined') return;
 
-  const cleanTitle = String(title || 'DuyDev Studio').trim();
+  const cleanTitle = String(title || 'DuyD3vStudio').trim();
   const cleanMessage = String(message || '').trim();
   if (!cleanMessage && !cleanTitle) return;
 

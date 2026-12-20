@@ -129,7 +129,7 @@ export function checkAndRenderMigrationNotice() {
             Trang web đã chuyển sang địa chỉ mới
           </h2>
           <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-md mx-auto">
-            Tên miền cũ <span class="font-mono font-semibold text-rose-500 dark:text-rose-400 px-1.5 py-0.5 rounded bg-rose-500/10">${currentHost}</span> đã ngừng hoạt động. Toàn bộ tiện ích DuyDev Studio hiện được vận hành chính thức tại địa chỉ mới:
+            Tên miền cũ <span class="font-mono font-semibold text-rose-500 dark:text-rose-400 px-1.5 py-0.5 rounded bg-rose-500/10">${currentHost}</span> đã ngừng hoạt động. Toàn bộ tiện ích DuyD3vStudio hiện được vận hành chính thức tại địa chỉ mới:
           </p>
         </div>
 

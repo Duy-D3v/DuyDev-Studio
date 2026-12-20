@@ -309,7 +309,7 @@ class TaskCoordinator {
       });
     }
 
-    const moduleName = task.moduleTitle || 'DuyDev Studio';
+    const moduleName = task.moduleTitle || 'DuyD3vStudio';
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const href = typeof window !== 'undefined' ? window.location.href : '';
     const targetUrl = task.route ? `${origin}/#${task.route.replace(/^#/, '')}` : href;
@@ -329,7 +329,7 @@ class TaskCoordinator {
    */
   notifyFailure(task) {
     soundEngine.playError();
-    const moduleName = task.moduleTitle || 'DuyDev Studio';
+    const moduleName = task.moduleTitle || 'DuyD3vStudio';
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const href = typeof window !== 'undefined' ? window.location.href : '';
     const targetUrl = task.route ? `${origin}/#${task.route.replace(/^#/, '')}` : href;
