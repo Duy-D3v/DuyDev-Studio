@@ -26,9 +26,9 @@ export default {
       },
       colors: {
         brand: {
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5'
+          400: '#FF7033',
+          500: '#FF4F00',
+          600: '#C43C00'
         }
       },
       keyframes: {

@@ -31,8 +31,8 @@ const TIER_SUBTITLES = {
   EX: { text: 'Transcendent • Hư Không Tối Thượng', color: 'text-cyan-600 dark:text-cyan-400' }
 };
 
-export function renderToolCard(tool) {
-  const accent = tool.color || '#6366F1';
+export function renderToolCard(tool, index = null) {
+  const accent = tool.color || '#FF4F00';
   const categoryLabel = CATEGORY_LABELS[tool.category] || tool.category;
   const contrastMap = {
     '#F59E0B': '#B45309', // Amber-700
@@ -54,7 +54,7 @@ export function renderToolCard(tool) {
   const contrastColor = contrastMap[accent] || accent;
 
   const tierConfig = tool.tier ? getCardTierConfig(tool.tier) : null;
-  const tierSubtitle = tierConfig ? (TIER_SUBTITLES[tierConfig.code] || { text: `${tierConfig.name} • ${tierConfig.titleVi}`, color: 'text-zinc-500 dark:text-zinc-400' }) : null;
+  const tierSubtitle = tierConfig ? (TIER_SUBTITLES[tierConfig.code] || { text: `${tierConfig.name} • ${tierConfig.titleVi}`, color: 'text-[#63625C] dark:text-[#8E8C84]' }) : null;
   const tierCardClass = tierConfig ? ` tier-card ${tierConfig.className}` : '';
   const tierBadgeHtml = tierConfig ? `
     <div class="tier-crest-badge shadow-xs shrink-0" title="${tierConfig.name} - ${tierConfig.titleVi}">
@@ -65,61 +65,58 @@ export function renderToolCard(tool) {
 
   const tierOrnamentsHtml = tierConfig ? renderTierStructuralLayers(tierConfig.code) : '';
   const tierIconHaloHtml = tierConfig ? renderTierIconHalo(tierConfig.code) : '';
+  const indexLabel = String(typeof index === 'number' ? index + 1 : (tool.order || 1)).padStart(2, '0');
+  const isFeatured = tool.id === 'studocu-dl';
 
   return `
     <a href="${tool.route}"
-       class="tool-card linear-card${tierCardClass} group relative overflow-hidden p-4 sm:p-5 !rounded-[20px] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/80 dark:focus-visible:ring-indigo-400 no-underline"
+       class="tool-card linear-card${tierCardClass} group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
        data-tool-id="${tool.id}"
        aria-label="${tool.title} - ${tool.description}"
-       style="--accent: ${accent}; --accent-contrast: ${contrastColor};">
+       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
       
       ${tierOrnamentsHtml}
 
-      ${!tierConfig ? `
-        <!-- Top Precision Accent Beam: Refined, delicate edge highlight -->
-        <div class="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-30 group-hover:opacity-80 transition-opacity duration-300 pointer-events-none"></div>
-        
-        <!-- Ambient Tool Identity Bloom: Soft, balanced chromatic aura (Zero Gaussian Blur Thrash) -->
-        <div class="absolute -top-10 -left-10 w-40 h-40 rounded-full opacity-[0.10] dark:opacity-[0.18] group-hover:opacity-[0.22] dark:group-hover:opacity-[0.28] transition-opacity duration-500 pointer-events-none" style="background: radial-gradient(circle, var(--accent) 0%, transparent 70%);"></div>
-
-        <!-- Subtle Ambient Top-Down Surface Tint -->
-        <div class="absolute inset-0 bg-gradient-to-b from-[var(--accent)]/[0.03] via-transparent to-transparent opacity-60 group-hover:opacity-90 transition-opacity duration-300 pointer-events-none rounded-[20px]"></div>
-      ` : ''}
+      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
+      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] ${isFeatured ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'} transition-opacity duration-150 pointer-events-none z-20"></div>
 
       <div class="relative z-10">
-        <!-- Header: Icon & Tier Badge / Micro Action (Concentric Icon Anchor) -->
-        <div class="flex items-start justify-between mb-3.5 min-h-[44px]">
-          <div class="relative inline-flex items-center justify-center shrink-0">
-            ${tierIconHaloHtml}
-            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-[14px] flex items-center justify-center transition-all duration-200 group-hover:scale-105 shadow-xs tool-accent-box shrink-0">
-              ${renderToolIcon(tool.id, tool.icon, 'w-6 h-6 sm:w-6.5 sm:h-6.5')}
-            </div>
-          </div>
+        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
+        <div class="flex items-start justify-between gap-2 min-h-[20px]">
+          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">${indexLabel}</span>
           <div class="flex items-center gap-1.5 shrink-0">
             ${tierBadgeHtml}
           </div>
         </div>
 
-        <!-- Title & Description -->
-        <h3 class="font-semibold text-zinc-900 dark:text-[#F5F5F7] text-base sm:text-lg group-hover:text-[var(--accent)] transition tracking-[-0.025em] truncate" title="${tool.title}">
+        <!-- Row 2: Flat Industrial Icon Anchor -->
+        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+          ${tierIconHaloHtml}
+          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+            ${renderToolIcon(tool.id, tool.icon, 'w-5 h-5')}
+          </div>
+        </div>
+
+        <!-- Row 3: Title & Technical Subtitle -->
+        <h3 class="font-semibold text-[#141413] dark:text-[#F2F0EA] text-base sm:text-[17px] group-hover:text-[#C43C00] dark:group-hover:text-[#FF7033] transition-colors tracking-[-0.025em] truncate" title="${tool.title}">
           ${tool.title}
         </h3>
         ${tierSubtitle ? `
-          <p class="text-[11px] font-bold uppercase tracking-wider mt-0.5 ${tierSubtitle.color}">
+          <p class="text-[10.5px] font-mono uppercase tracking-wider mt-0.5 ${tierSubtitle.color}">
             ${tierSubtitle.text}
           </p>
         ` : ''}
-        <p class="text-[13px] text-zinc-600 dark:text-[#B4B4BB] mt-1 leading-[1.45] line-clamp-2 min-h-[2.25rem]">
+        <p class="text-[12.5px] text-[#5E5D57] dark:text-[#9E9C94] mt-1 leading-[1.45] line-clamp-2 min-h-[2.25rem]">
           ${tool.description}
         </p>
 
-        <!-- Spec Badges with Primary Engine Hierarchy -->
+        <!-- Row 4: Flat Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           ${tool.specs && tool.specs.length > 0 ? tool.specs.map((spec, idx) => `
-            <span class="px-2 py-0.5 rounded-[8px] text-[11px] font-mono font-medium tracking-tight tabular-nums ${
+            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border ${
               idx === 0 
-                ? 'bg-black/[0.04] dark:bg-white/[0.08] text-zinc-800 dark:text-[#F5F5F7] border border-black/[0.06] dark:border-white/[0.12] font-semibold' 
-                : 'bg-black/[0.02] dark:bg-white/[0.05] text-zinc-600 dark:text-zinc-300 border border-black/[0.04] dark:border-white/[0.07]'
+                ? 'bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]' 
+                : 'bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]'
             }">
               ${spec}
             </span>
@@ -127,14 +124,14 @@ export function renderToolCard(tool) {
         </div>
       </div>
 
-      <!-- Bottom Metadata Row (Apple Monolithic Aesthetic: Zero divider line clutter) -->
-      <div class="relative z-10 mt-4 flex items-center justify-between text-xs">
-        <span class="font-mono text-xs uppercase tracking-wider font-semibold tool-accent-text opacity-90">
+      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           ${categoryLabel}
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-semibold text-zinc-500 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-[#F5F5F7] transition">
-          <span>Mở</span>
-          <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"></i>
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+          <span class="sr-only">Mở</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 

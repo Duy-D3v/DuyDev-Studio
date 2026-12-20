@@ -265,8 +265,7 @@ describe('Task 1.2 — Atomic Share Queue, Hydration Watchdog & Non-Blocking Onb
       const headerHtml = renderHeader();
 
       expect(headerHtml).toContain('id="headerProfileDot"');
-      expect(headerHtml).toContain('w-2 h-2 rounded-full bg-indigo-500');
-      expect(headerHtml).toContain('ring-2 ring-white dark:ring-[#121215]');
+      expect(headerHtml).toContain('w-1.5 h-1.5 bg-[#FF4F00]');
       // Must not contain AI marketing buzzwords
       expect(headerHtml).not.toContain('Chưa hoàn tất');
       expect(headerHtml).not.toContain('(Khuyên dùng)');

@@ -10,18 +10,19 @@ export function renderBottomNav(activeRoute = '') {
   const isQr = activeRoute.startsWith('#tool/qr');
 
   const navItem = (href, icon, label, isActive) => `
-    <a href="${href}" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-xl flex-1 transition-all duration-150 active:scale-95 touch-manipulation select-none min-w-0 ${
+    <a href="${href}" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="relative flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-[2px] flex-1 min-h-[44px] transition-colors duration-150 active:scale-95 touch-manipulation select-none min-w-0 ${
       isActive 
-        ? 'text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50/90 dark:bg-white/[0.08] shadow-2xs' 
-        : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white font-medium'
+        ? 'text-[#C43C00] dark:text-[#FF7033] font-bold bg-white dark:bg-[#1B1B1B]' 
+        : 'text-[#5E5D57] hover:text-[#141413] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] font-medium'
     }">
-      <i data-lucide="${icon}" class="w-5 h-5 shrink-0 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}"></i>
-      <span class="text-[11px] font-semibold mt-0.5 tracking-tight truncate max-w-[68px] leading-tight text-center">${label}</span>
+      ${isActive ? '<span class="absolute top-0 inset-x-2 h-[2px] bg-[#FF4F00]"></span>' : ''}
+      <i data-lucide="${icon}" class="w-5 h-5 shrink-0 ${isActive ? 'stroke-[2.25]' : 'stroke-[1.75]'}"></i>
+      <span class="text-[10.5px] font-mono uppercase tracking-tight mt-0.5 truncate max-w-[68px] leading-tight text-center">${label}</span>
     </a>
   `;
 
   return `
-    <nav class="md:hidden fixed bottom-3 left-3 right-3 z-40 max-w-md mx-auto rounded-2xl p-1.5 flex items-center justify-around glass-dock safe-bottom">
+    <nav class="md:hidden fixed bottom-3 left-3 right-3 z-40 max-w-md mx-auto rounded-[4px] p-1 flex items-center justify-around glass-dock safe-bottom">
       ${navItem('#', 'layout-grid', 'Trang chủ', isDashboard)}
       ${navItem('#tool/universal-converter', 'refresh-cw', 'Converter', isConverter)}
       ${navItem('#tool/pdf-studio', 'file-text', 'PDF', isPdf)}

@@ -26,13 +26,14 @@ export function getAdjacentCategory(currentCatId, direction = 'next', categories
 export function renderCategoryFilters(activeCategory = 'all', counts = {}, categoriesList = CATEGORIES) {
   const list = Array.isArray(categoriesList) && categoriesList.length > 0 ? categoriesList : CATEGORIES;
   return `
-    <div class="inline-flex max-w-full p-1 bg-black/[0.03] dark:bg-white/[0.04] rounded-[16px] border border-black/[0.04] dark:border-white/[0.06] overflow-x-auto no-scrollbar select-none touch-pan-x">
-      <div id="categoryFilterBar" role="tablist" aria-label="Bộ lọc phân loại công cụ" class="flex items-center gap-1 min-w-max">
+    <div class="w-full overflow-x-auto lg:overflow-visible no-scrollbar select-none touch-pan-x">
+      <div id="categoryFilterBar" role="tablist" aria-label="Bộ lọc phân loại công cụ" class="flex lg:flex-col items-center lg:items-stretch gap-1 lg:gap-0.5 min-w-max lg:min-w-0">
         ${list.map(cat => {
           const isActive = cat.id === activeCategory;
           const count = counts[cat.id] !== undefined ? counts[cat.id] : 0;
-          const activeClasses = 'bg-[#1D1D1F] text-white font-semibold shadow-xs border-[#1D1D1F] dark:bg-white/[0.14] dark:text-white dark:border-white/[0.16] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]';
-          const inactiveClasses = 'bg-white/80 text-zinc-600 border-black/[0.04] hover:bg-white hover:text-black dark:bg-[#16161A] dark:text-zinc-400 dark:border-white/[0.08] dark:hover:text-[#F5F5F7] font-medium shadow-2xs';
+          const formattedCount = `[${String(count).padStart(2, '0')}]`;
+          const activeClasses = 'bg-[#141413] text-[#F2F1EC] lg:bg-transparent lg:text-[#141413] dark:bg-[#F2F0EA] dark:text-[#0E0E0E] dark:lg:bg-transparent dark:lg:text-[#F2F0EA] font-semibold border border-[#141413] lg:border-transparent dark:border-[#F2F0EA] dark:lg:border-transparent';
+          const inactiveClasses = 'bg-white text-[#5E5D57] border border-[#D0CEC4] hover:border-[#141413] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-[#141414] dark:text-[#8E8C84] dark:border-[#2B2B2B] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.04] font-medium';
 
           return `
             <button 
@@ -41,10 +42,10 @@ export function renderCategoryFilters(activeCategory = 'all', counts = {}, categ
               role="tab"
               aria-selected="${isActive}"
               aria-pressed="${isActive}"
-              class="filter-pill flex items-center px-3.5 sm:px-4 py-1.5 min-h-[40px] sm:min-h-[36px] rounded-[12px] text-xs sm:text-sm border transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/80 dark:focus-visible:ring-indigo-400 ${isActive ? activeClasses : inactiveClasses}">
-              <span class="w-1.5 h-1.5 rounded-full mr-2 shrink-0 ${isActive ? 'bg-white' : ''}" style="${isActive ? '' : `background-color: ${cat.color};`}"></span>
+              class="filter-pill flex items-center px-3 lg:px-2.5 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-[2px] text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] ${isActive ? activeClasses : inactiveClasses}">
+              <span class="w-1.5 h-1.5 shrink-0 mr-2 ${isActive ? 'bg-[#FF4F00]' : 'bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0'}"></span>
               <span>${cat.label}</span>
-              <span class="filter-count-badge ml-1.5 px-1.5 py-0.5 rounded-[6px] text-[11px] font-mono font-medium tabular-nums ${isActive ? 'bg-white/20 text-white dark:bg-white/[0.18] dark:text-white' : 'bg-black/[0.05] text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300 border border-black/[0.04] dark:border-white/[0.06]'}">${count}</span>
+              <span class="filter-count-badge ml-1.5 lg:ml-auto text-[11px] font-mono tabular-nums ${isActive ? 'text-[#F2F1EC]/80 lg:text-[#141413] dark:text-[#0E0E0E]/80 dark:lg:text-[#F2F0EA]' : 'text-[#63625C] dark:text-[#8E8C84]'}">${formattedCount}</span>
             </button>
           `;
         }).join('')}
@@ -60,33 +61,28 @@ export function updateCategoryFilterPills(activeCategory = 'all', counts = {}, c
     const catId = btn.getAttribute('data-category');
     const isActive = catId === activeCategory;
     const count = counts[catId] !== undefined ? counts[catId] : 0;
-    const cat = list.find(c => c.id === catId);
+    const formattedCount = `[${String(count).padStart(2, '0')}]`;
 
-    const activeClasses = 'bg-[#1D1D1F] text-white font-semibold shadow-xs border-[#1D1D1F] dark:bg-white/[0.14] dark:text-white dark:border-white/[0.16] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]';
-    const inactiveClasses = 'bg-white/80 text-zinc-600 border-black/[0.04] hover:bg-white hover:text-black dark:bg-[#16161A] dark:text-zinc-400 dark:border-white/[0.08] dark:hover:text-[#F5F5F7] font-medium shadow-2xs';
+    const activeClasses = 'bg-[#141413] text-[#F2F1EC] lg:bg-transparent lg:text-[#141413] dark:bg-[#F2F0EA] dark:text-[#0E0E0E] dark:lg:bg-transparent dark:lg:text-[#F2F0EA] font-semibold border border-[#141413] lg:border-transparent dark:border-[#F2F0EA] dark:lg:border-transparent';
+    const inactiveClasses = 'bg-white text-[#5E5D57] border border-[#D0CEC4] hover:border-[#141413] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-[#141414] dark:text-[#8E8C84] dark:border-[#2B2B2B] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.04] font-medium';
 
-    btn.className = `filter-pill flex items-center px-3.5 sm:px-4 py-1.5 min-h-[40px] sm:min-h-[36px] rounded-[12px] text-xs sm:text-sm border transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/80 dark:focus-visible:ring-indigo-400 ${isActive ? activeClasses : inactiveClasses}`;
+    btn.className = `filter-pill flex items-center px-3 lg:px-2.5 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-[2px] text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] ${isActive ? activeClasses : inactiveClasses}`;
     btn.setAttribute('aria-selected', String(isActive));
     btn.setAttribute('aria-pressed', String(isActive));
 
     const dot = btn.querySelector('span:first-child');
     if (dot) {
-      if (isActive) {
-        dot.className = 'w-1.5 h-1.5 rounded-full mr-2 shrink-0 bg-white';
-        dot.style.backgroundColor = '';
-      } else {
-        dot.className = 'w-1.5 h-1.5 rounded-full mr-2 shrink-0';
-        dot.style.backgroundColor = cat?.color || '#A1A1AA';
-      }
+      dot.className = `w-1.5 h-1.5 shrink-0 mr-2 ${isActive ? 'bg-[#FF4F00]' : 'bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0'}`;
+      dot.style.backgroundColor = '';
     }
 
     const badge = btn.querySelector('.filter-count-badge');
     if (badge) {
-      badge.textContent = count;
-      badge.className = `filter-count-badge ml-1.5 px-1.5 py-0.5 rounded-[6px] text-[11px] font-mono font-medium tabular-nums ${
+      badge.textContent = formattedCount;
+      badge.className = `filter-count-badge ml-1.5 lg:ml-auto text-[11px] font-mono tabular-nums ${
         isActive
-          ? 'bg-white/20 text-white dark:bg-white/[0.18] dark:text-white'
-          : 'bg-black/[0.05] text-zinc-600 dark:bg-white/[0.08] dark:text-zinc-300 border border-black/[0.04] dark:border-white/[0.06]'
+          ? 'text-[#F2F1EC]/80 lg:text-[#141413] dark:text-[#0E0E0E]/80 dark:lg:text-[#F2F0EA]'
+          : 'text-[#63625C] dark:text-[#8E8C84]'
       }`;
     }
   });

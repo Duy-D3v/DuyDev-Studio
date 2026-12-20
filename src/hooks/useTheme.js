@@ -44,12 +44,12 @@ export function applyTheme(theme) {
     document.documentElement.classList.add('dark');
     document.documentElement.style.colorScheme = 'dark';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', '#09090B');
+    if (meta) meta.setAttribute('content', '#0E0E0E');
   } else {
     document.documentElement.classList.remove('dark');
     document.documentElement.style.colorScheme = 'light';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', '#F4F4F6');
+    if (meta) meta.setAttribute('content', '#F2F1EC');
   }
 
   localStorage.setItem('ds_theme', theme);

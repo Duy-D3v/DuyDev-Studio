@@ -23,7 +23,7 @@ export function isStandaloneMode() {
   );
 }
 
-export const CURRENT_PWA_VERSION = 'duydev-studio-v25.5';
+export const CURRENT_PWA_VERSION = 'duydev-studio-v25.6';
 
 /**
  * Read the current local version from CacheStorage or fallback constant.

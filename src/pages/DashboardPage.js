@@ -17,19 +17,19 @@ import { soundEngine } from '../utilities/soundEngine.js';
 function renderToolsContent(toolsList) {
   if (!toolsList || toolsList.length === 0) {
     return `
-      <div class="py-12 text-center rounded-2xl glass-panel-contained text-zinc-500 dark:text-zinc-400 font-mono text-xs space-y-3">
+      <div class="py-12 px-4 text-center rounded-[2px] border border-[#D0CEC4] dark:border-[#2B2B2B] bg-white dark:bg-[#141414] text-[#63625C] dark:text-[#8E8C84] font-mono text-xs space-y-3">
         <p>Không tìm thấy công cụ nào phù hợp.</p>
-        <button type="button" id="btnResetSearch" class="px-3.5 py-1.5 rounded-xl glass-pill text-zinc-700 dark:text-zinc-300 font-sans text-xs font-medium transition cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+        <button type="button" id="btnResetSearch" class="px-3.5 py-2 min-h-[40px] rounded-[2px] border border-[#D0CEC4] dark:border-[#2B2B2B] bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] hover:border-[#141413] dark:hover:border-[#52524E] font-mono text-xs uppercase tracking-wider font-medium transition cursor-pointer inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
           <span>Xóa bộ lọc tìm kiếm</span>
-          <kbd class="px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-white/[0.08] text-[10px] font-mono font-semibold text-zinc-600 dark:text-zinc-300 border border-zinc-300/80 dark:border-white/10">Esc</kbd>
+          <kbd class="px-1.5 py-0.5 rounded-[2px] bg-white dark:bg-[#141414] text-[10px] font-mono font-semibold text-[#63625C] dark:text-[#8E8C84] border border-[#D0CEC4] dark:border-[#2B2B2B]">Esc</kbd>
         </button>
       </div>
     `.trim();
   }
 
   return `
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4">
-      ${toolsList.map(t => renderToolCard(t)).join('')}
+    <div class="swiss-matrix-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+      ${toolsList.map((t, idx) => renderToolCard(t, idx)).join('')}
     </div>
   `.trim();
 }
@@ -47,31 +47,46 @@ export function renderDashboardPage() {
   });
 
   return `
-    <div id="dashboardRoot" class="space-y-6 sm:space-y-8 animate-fadeIn pb-12 md:pb-16 touch-pan-y">
-      
-      <!-- Category Filter Pills Bar -->
-      <div id="dashboardCategoryBarContainer" class="w-full min-w-0 overflow-hidden">
-        ${renderCategoryFilters(currentCategory, counts, categoriesList)}
-      </div>
+    <div id="dashboardRoot" class="animate-fadeIn pb-12 md:pb-16 touch-pan-y">
+      <div class="lg:flex lg:items-start lg:gap-8 xl:gap-10 space-y-5 lg:space-y-0">
 
-      <!-- Tools Grid -->
-      <div>
-        <div class="flex items-center justify-between mb-4 sm:mb-5">
-          <h2 id="toolsCountLabel" class="font-bold text-zinc-900 dark:text-[#F5F5F7] text-base sm:text-lg tracking-[-0.02em] m-0">
-            ${isAllDefault ? `Tất cả công cụ (${tools.length})` : `Kết quả (${tools.length})`}
-          </h2>
+        <!-- Left Sticky Swiss Rail (Desktop) / Horizontal Scroll Tabs (Mobile) -->
+        <aside class="lg:w-[220px] xl:w-[236px] shrink-0 lg:sticky lg:top-[84px] lg:border-r lg:border-[#D0CEC4] dark:lg:border-[#2B2B2B] lg:pr-6">
+          <div class="hidden lg:block pb-6 mb-5 border-b border-[#D0CEC4] dark:border-[#2B2B2B]">
+            <div id="swissTotalCountValue" class="text-[56px] xl:text-[64px] leading-none font-light tracking-[-0.04em] tabular-nums text-[#141413] dark:text-[#F2F0EA]">
+              ${String(tools.length).padStart(2, '0')}
+            </div>
+            <div class="mt-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#63625C] dark:text-[#8E8C84]">
+              MODULES
+            </div>
+          </div>
+
+          <div id="dashboardCategoryBarContainer" class="w-full min-w-0 overflow-hidden lg:overflow-visible">
+            ${renderCategoryFilters(currentCategory, counts, categoriesList)}
+          </div>
+        </aside>
+
+        <!-- Right Main Swiss Matrix Column -->
+        <div class="flex-1 min-w-0 space-y-6">
+          <div>
+            <div class="flex items-center justify-between mb-3 lg:mb-4">
+              <h2 id="toolsCountLabel" class="font-mono text-xs sm:text-[13px] uppercase tracking-[0.08em] font-semibold text-[#474642] dark:text-[#9E9C94] m-0">
+                ${isAllDefault ? `Tất cả công cụ (${tools.length})` : `Kết quả (${tools.length})`}
+              </h2>
+            </div>
+
+            <div id="toolsGridContainer">
+              ${renderToolsContent(tools)}
+            </div>
+          </div>
+
+          <!-- Recent Executions Activity Feed (Located at bottom) -->
+          <div id="recentActivityContainer" class="empty:hidden pt-2 sm:pt-4">
+            ${renderRecentActivity()}
+          </div>
         </div>
 
-        <div id="toolsGridContainer">
-          ${renderToolsContent(tools)}
-        </div>
       </div>
-
-      <!-- Recent Executions Activity Feed (Apple Sequoia Pure Frost Glass - Located at bottom) -->
-      <div id="recentActivityContainer" class="empty:hidden pt-2 sm:pt-4">
-        ${renderRecentActivity()}
-      </div>
-
     </div>
   `;
 }
@@ -219,6 +234,10 @@ export function attachDashboardListeners(onReRender) {
       const isAll = category === 'all' && !query;
       countEl.textContent = isAll ? `Tất cả công cụ (${filteredTools.length})` : `Kết quả (${filteredTools.length})`;
     }
+    const swissTotalEl = document.getElementById('swissTotalCountValue');
+    if (swissTotalEl) {
+      swissTotalEl.textContent = String(filteredTools.length).padStart(2, '0');
+    }
 
     // Synchronize category bar and counts across tab pills
     const barContainer = document.getElementById('dashboardCategoryBarContainer');
@@ -253,7 +272,7 @@ export function attachDashboardListeners(onReRender) {
         const catId = btn.getAttribute('data-category');
         const badge = btn.querySelector('.filter-count-badge');
         if (badge && catId) {
-          badge.textContent = counts[catId] ?? 0;
+          badge.textContent = `[${String(counts[catId] ?? 0).padStart(2, '0')}]`;
         }
       });
     }
