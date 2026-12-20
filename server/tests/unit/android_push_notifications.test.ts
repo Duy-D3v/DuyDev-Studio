@@ -89,8 +89,8 @@ describe('Android Native & Web Push Notification Subsystem', () => {
       expect(swContent).toContain('client.focus()');
     });
 
-    it('sw.js cache name must match current release v25.5', () => {
-      expect(swContent).toContain("const CACHE_NAME = 'duydev-studio-v25.5'");
+    it('sw.js cache name must match current release v25.6', () => {
+      expect(swContent).toContain("const CACHE_NAME = 'duydev-studio-v25.6'");
     });
   });
 

@@ -1,38 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
-  <defs>
-    <radialGradient id="d3Glow" cx="68%" cy="32%" r="65%">
-      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.38" />
-      <stop offset="55%" stop-color="#312E81" stop-opacity="0.16" />
-      <stop offset="100%" stop-color="#0C0D14" stop-opacity="0" />
-    </radialGradient>
-    <linearGradient id="d3Outer" x1="18%" y1="12%" x2="88%" y2="88%">
-      <stop offset="0%" stop-color="#A5B4FC" />
-      <stop offset="45%" stop-color="#6366F1" />
-      <stop offset="100%" stop-color="#4338CA" />
-    </linearGradient>
-    <linearGradient id="d3Core" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#C7D2FE" />
-    </linearGradient>
-    <linearGradient id="d3Border" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#A5B4FC" stop-opacity="0.45" />
-      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.22" />
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.35" />
-    </linearGradient>
-  </defs>
-
-  <rect x="4" y="4" width="112" height="112" rx="26" fill="#0C0D14" />
-  <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#d3Glow)" />
-  <rect x="4.75" y="4.75" width="110.5" height="110.5" rx="25.25" stroke="url(#d3Border)" stroke-width="1.5" />
-
-  <!-- Architectural D frame -->
-  <path d="M 24 27 L 58 27 C 81 27 94 40 94 60 C 94 80 81 93 58 93 L 24 93 Z"
-        stroke="url(#d3Outer)" stroke-width="10.5" stroke-linejoin="round" stroke-linecap="round" />
-
-  <!-- Precision interlocking 3 monogram (single path for seamless gradient) -->
-  <path d="M 44 43 L 62 43 C 68.5 43 72 46.5 72 51.5 C 72 56.5 68 60 61.5 60 L 51 60 M 61.5 60 C 69 60 73.5 64 73.5 69.5 C 73.5 75 69 78.5 62 78.5 L 43.5 78.5"
-        stroke="url(#d3Core)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
-
-  <!-- Studio apex dot -->
-  <circle cx="94" cy="60" r="5" fill="#38BDF8" stroke="#0C0D14" stroke-width="2" />
+  <rect x="4" y="4" width="112" height="112" rx="10" fill="#FF4F00" />
+  <!-- Crisp Swiss geometric D -->
+  <path d="M 22 33 L 40 33 C 54.5 33 62.5 43.2 62.5 60 C 62.5 76.8 54.5 87 40 87 L 22 87 Z M 33.5 43.5 L 33.5 76.5 L 39.5 76.5 C 47.4 76.5 50.8 70.6 50.8 60 C 50.8 49.4 47.4 43.5 39.5 43.5 Z" fill="#FFFFFF" fill-rule="evenodd" />
+  <!-- Crisp Swiss geometric 3 -->
+  <path d="M 67.5 46 C 68.4 37.6 74.8 32.5 84.5 32.5 C 94.3 32.5 100.5 37.8 100.5 46.2 C 100.5 52 97.4 56.1 92.2 58 C 98.4 59.7 101.8 64.2 101.8 70.9 C 101.8 80.7 95 87.5 84.4 87.5 C 73.7 87.5 67 81.6 66.2 72.6 L 77 71.2 C 77.5 75.5 80.2 78.1 84.4 78.1 C 88.6 78.1 91.1 75.2 91.1 70.6 C 91.1 65.8 88.2 63.3 82.8 63.3 L 79 63.3 L 79 54.3 L 82.4 54.3 C 87.4 54.3 90.1 51.8 90.1 47.3 C 90.1 43.5 87.8 41.3 84.3 41.3 C 80.6 41.3 78.3 43.6 77.7 47.6 Z" fill="#FFFFFF" />
 </svg>

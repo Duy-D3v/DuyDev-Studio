@@ -44,7 +44,7 @@ async function main() {
 
   const shellContent = `
     <!-- Instant App Shell & Dashboard (Zero-Delay First Paint - Suppressed in share mode) -->
-    <div id="appInstantShell" class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200 w-full max-w-full overflow-x-clip">
+    <div id="appInstantShell" class="min-h-screen flex flex-col antialiased selection:bg-[#FF4F00]/20 selection:text-[#141413] dark:selection:bg-[#FF4F00]/35 dark:selection:text-white w-full max-w-full overflow-x-clip">
       
       <div id="headerContainer" class="w-full">
 ${headerHtml}

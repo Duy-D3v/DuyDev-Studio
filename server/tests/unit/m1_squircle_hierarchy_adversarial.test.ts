@@ -16,50 +16,35 @@ describe('Milestone 1 Empirical Adversarial Suite: Concentric Squircle Geometry 
   const toolRegistrySource = fs.readFileSync(toolRegistryPath, 'utf-8');
 
   // =========================================================================
-  // 1. Concentric Squircle Geometry
+  // 1. 3B Swiss Industrial Geometry & Optical Proportions
   // =========================================================================
-  describe('1. Concentric Squircle Geometry & Optical Proportions', () => {
-    it('1.1 Outer card wrapper enforces !rounded-[20px] with important specificity', () => {
-      // Must contain !rounded-[20px] on the primary anchor
-      expect(toolCardSource).toMatch(/class="[^"]*!rounded-\[20px\][^"]*"/);
-      
-      // Extract the outer class string
+  describe('1. 3B Swiss Industrial Geometry & Optical Proportions', () => {
+    it('1.1 Outer card wrapper enforces !rounded-none with important specificity', () => {
+      expect(toolCardSource).toMatch(/class="[^"]*!rounded-none[^"]*"/);
+
       const classMatch = toolCardSource.match(/class="tool-card linear-card\$\{tierCardClass\}([^"]+)"/);
       expect(classMatch).not.toBeNull();
       const classes = classMatch![1];
-      expect(classes).toContain('!rounded-[20px]');
+      expect(classes).toContain('!rounded-none');
       expect(classes).toContain('overflow-hidden');
     });
 
-    it('1.2 Top-down ambient surface tint uses matching rounded-[20px]', () => {
-      expect(toolCardSource).toMatch(/bg-gradient-to-b[^>]+rounded-\[20px\]/);
+    it('1.2 Top 3px Braun Orange accent bar uses swiss-top-accent and bg-[#FF4F00]', () => {
+      expect(toolCardSource).toContain('swiss-top-accent');
+      expect(toolCardSource).toContain('h-[3px] bg-[#FF4F00]');
     });
 
-    it('1.3 Inner icon container uses rounded-[14px]', () => {
-      expect(toolCardSource).toMatch(/rounded-\[14px\][^>]+tool-accent-box/);
+    it('1.3 Inner icon container uses flat Swiss rounded-[2px] border box', () => {
+      expect(toolCardSource).toMatch(/rounded-\[2px\][^>]+tool-accent-box/);
     });
 
-    it('1.4 Squircle geometric ratio mathematically verifies: R_outer - R_inner = 6px (delta = 6px, ratio = 0.70)', () => {
-      const rOuterMatch = toolCardSource.match(/!rounded-\[(\d+)px\]/);
-      const rInnerMatch = toolCardSource.match(/rounded-\[(\d+)px\][^\n]+tool-accent-box/);
-
-      expect(rOuterMatch).not.toBeNull();
-      expect(rInnerMatch).not.toBeNull();
-
-      const rOuter = parseInt(rOuterMatch![1], 10);
-      const rInner = parseInt(rInnerMatch![1], 10);
-
-      const delta = rOuter - rInner;
-      const ratio = rInner / rOuter;
-
-      expect(rOuter).toBe(20);
-      expect(rInner).toBe(14);
-      expect(delta).toBe(6);
-      expect(ratio).toBeCloseTo(0.70, 2);
+    it('1.4 Swiss index counter uses zero-padded monospace tabular-nums format', () => {
+      expect(toolCardSource).toContain("String(typeof index === 'number' ? index + 1 : (tool.order || 1)).padStart(2, '0')");
+      expect(toolCardSource).toContain('font-mono text-xs tabular-nums');
     });
 
-    it('1.5 Spec badges maintain optical hierarchy with rounded-[8px]', () => {
-      expect(toolCardSource).toContain('rounded-[8px]');
+    it('1.5 Spec badges maintain flat industrial hierarchy with rounded-[2px]', () => {
+      expect(toolCardSource).toContain('rounded-[2px]');
       expect(toolCardSource).toContain('text-[11px]');
       expect(toolCardSource).toContain('font-mono');
       expect(toolCardSource).toContain('tabular-nums');
@@ -84,15 +69,12 @@ describe('Milestone 1 Empirical Adversarial Suite: Concentric Squircle Geometry 
       expect(cardTiersCss).not.toMatch(/border-radius\s*:\s*[^;]+!important/i);
     });
 
-    it('2.3 !rounded-[20px] generates border-radius: 20px !important which decisively overrides 1rem in CSS cascade', () => {
-      // In CSS Cascade Specification (W3C CSS Cascading and Inheritance Level 4, Section 6.2),
-      // declarations marked !important take precedence over normal declarations regardless of selector specificity.
-      const hasTailwindBang = toolCardSource.includes('!rounded-[20px]');
+    it('2.3 !rounded-none generates border-radius: 0px !important which decisively overrides 1rem in CSS cascade', () => {
+      const hasTailwindBang = toolCardSource.includes('!rounded-none');
       const tierCssHasImportant = /border-radius\s*:[^;]+!important/i.test(cardTiersCss);
 
       expect(hasTailwindBang).toBe(true);
       expect(tierCssHasImportant).toBe(false);
-      // CSS Cascade: Important utility (specificity 0,1,0 + !important) beats normal class selector (.tier-card 0,1,0)
     });
 
     it('2.4 All 10 RPG tiers (E, D, C, B, A, S, SS, UR, LR, EX) are preserved in CARD_TIERS', () => {
@@ -114,33 +96,30 @@ describe('Milestone 1 Empirical Adversarial Suite: Concentric Squircle Geometry 
   });
 
   // =========================================================================
-  // 3. CategoryFilters Segmented Control Aesthetics & Micro-Press
+  // 3. CategoryFilters Swiss Rail Aesthetics & Micro-Press
   // =========================================================================
-  describe('3. CategoryFilters Segmented Control & Tactile Micro-Press', () => {
-    it('3.1 Active pill uses dark:bg-white/[0.14] with specular rim shadow and border', () => {
-      expect(categoryFiltersSource).toContain('dark:bg-white/[0.14]');
-      expect(categoryFiltersSource).toContain('dark:border-white/[0.16]');
-      expect(categoryFiltersSource).toContain('dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]');
+  describe('3. CategoryFilters Swiss Rail & Tactile Micro-Press', () => {
+    it('3.1 Active filter uses sharp industrial styling with light chalk and dark cream twins', () => {
+      expect(categoryFiltersSource).toContain('bg-[#141413] text-[#F2F1EC]');
+      expect(categoryFiltersSource).toContain('dark:bg-[#F2F0EA] dark:text-[#0E0E0E]');
+      expect(categoryFiltersSource).toContain('lg:bg-transparent');
     });
 
-    it('3.2 Inactive pill uses dark:bg-[#16161A] and high-contrast dark:text-zinc-400 with hover:#F5F5F7', () => {
-      expect(categoryFiltersSource).toContain('dark:bg-[#16161A]');
-      expect(categoryFiltersSource).toContain('dark:text-zinc-400');
-      expect(categoryFiltersSource).toContain('dark:hover:text-[#F5F5F7]');
+    it('3.2 Inactive filter uses flat matte borders in mobile pills and transparent hover rows on desktop rail', () => {
+      expect(categoryFiltersSource).toContain('bg-white text-[#5E5D57] border border-[#D0CEC4]');
+      expect(categoryFiltersSource).toContain('dark:bg-[#141414] dark:text-[#8E8C84] dark:border-[#2B2B2B]');
+      expect(categoryFiltersSource).toContain('dark:hover:text-[#F2F0EA]');
     });
 
-    it('3.3 Active indicator dot is unconditionally bg-white when active (eliminating dark-on-dark bug)', () => {
-      // Must check the ternary: ${isActive ? 'bg-white' : ''}
-      expect(categoryFiltersSource).toMatch(/isActive\s*\?\s*['"]bg-white['"]\s*:\s*['"]['"]/);
-      // And inactive dot receives style with background-color: cat.color
-      expect(categoryFiltersSource).toMatch(/isActive\s*\?\s*['"]['"]\s*:\s*`background-color:\s*\$\{cat\.color\};`/);
+    it('3.3 Active indicator square uses Braun International Orange bg-[#FF4F00]', () => {
+      expect(categoryFiltersSource).toContain("isActive ? 'bg-[#FF4F00]' : 'bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0'");
     });
 
-    it('3.4 Count badge uses rounded-[6px], font-mono, and tabular-nums', () => {
-      expect(categoryFiltersSource).toContain('rounded-[6px]');
+    it('3.4 Count badge uses bracketed zero-padded monospace tabular-nums format', () => {
+      expect(categoryFiltersSource).toContain("`[${String(count).padStart(2, '0')}]`");
       expect(categoryFiltersSource).toContain('font-mono');
       expect(categoryFiltersSource).toContain('tabular-nums');
-      expect(categoryFiltersSource).toContain('dark:bg-white/[0.18]');
+      expect(categoryFiltersSource).toContain('filter-count-badge');
     });
 
     it('3.5 Micro-press scaling is calibrated to physical mass: active:scale-[0.985] on cards and active:scale-[0.96] on pills', () => {
