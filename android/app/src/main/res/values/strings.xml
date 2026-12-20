@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DuyDev Studio</string>
-    <string name="share_title">Chia sẻ vào DuyDev Studio</string>
+    <string name="app_name">DuyD3vStudio</string>
+    <string name="share_title">Chia sẻ vào DuyD3vStudio</string>
     <string name="share_subtitle">Chọn công cụ để tiếp tục xử lý</string>
     <string name="action_compress_pdf">Nén PDF</string>
     <string name="action_pdf_to_word">PDF sang Word</string>
@@ -15,7 +15,7 @@
     <string name="action_image_to_pdf">Chuyển ảnh thành PDF</string>
     <string name="action_view_pdf">Xem PDF</string>
     <string name="offline_title">Không thể kết nối máy chủ</string>
-    <string name="offline_desc">Không thể tải DuyDev Studio. Vui lòng kiểm tra lại kết nối mạng hoặc thử kết nối qua LAN Homeserver.</string>
+    <string name="offline_desc">Không thể tải DuyD3vStudio. Vui lòng kiểm tra lại kết nối mạng hoặc thử kết nối qua LAN Homeserver.</string>
     <string name="retry">Thử lại</string>
     <string name="open_tailscale">Mở Tailscale Direct</string>
     <string name="open_lan">Mở LAN Homeserver</string>

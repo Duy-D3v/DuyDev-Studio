@@ -6,7 +6,7 @@ export function renderFooter() {
     <footer class="w-full border-t border-zinc-200 dark:border-white/5 px-4 lg:px-8 py-6 mt-auto mt-12 md:mt-16 text-sm text-zinc-600 dark:text-zinc-400 mb-16 md:mb-0">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
         <div class="flex items-center gap-2">
-          <span class="font-bold text-zinc-900 dark:text-zinc-200">DuyDev Studio</span>
+          <span class="font-bold text-zinc-900 dark:text-zinc-200">DuyD3vStudio</span>
           <span>•</span>
           <span>Studio của Duy cho mọi người dùng</span>
         </div>

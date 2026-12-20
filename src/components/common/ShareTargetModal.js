@@ -252,7 +252,7 @@ export function openShareTargetModal(payload) {
               <i data-lucide="share-2" class="w-4 h-4"></i>
             </div>
             <div>
-              <h3 class="text-sm font-bold text-zinc-100">Chia sẻ vào DuyDev Studio</h3>
+              <h3 class="text-sm font-bold text-zinc-100">Chia sẻ vào DuyD3vStudio</h3>
               <p class="text-[11px] text-zinc-500">Chọn module để nạp và xử lý tệp</p>
             </div>
           </div>
