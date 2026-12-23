@@ -17,18 +17,18 @@ import { soundEngine } from '../utilities/soundEngine.js';
 function renderToolsContent(toolsList) {
   if (!toolsList || toolsList.length === 0) {
     return `
-      <div class="py-12 px-4 text-center rounded-[2px] border border-[#D0CEC4] dark:border-[#2B2B2B] bg-white dark:bg-[#141414] text-[#63625C] dark:text-[#8E8C84] font-mono text-xs space-y-3">
+      <div class="py-12 px-4 text-center rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white/75 dark:bg-[#141414]/75 text-[#63625C] dark:text-[#8E8C84] font-mono text-xs space-y-3">
         <p>Không tìm thấy công cụ nào phù hợp.</p>
-        <button type="button" id="btnResetSearch" class="px-3.5 py-2 min-h-[40px] rounded-[2px] border border-[#D0CEC4] dark:border-[#2B2B2B] bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] hover:border-[#141413] dark:hover:border-[#52524E] font-mono text-xs uppercase tracking-wider font-medium transition cursor-pointer inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
+        <button type="button" id="btnResetSearch" class="px-3.5 py-2 min-h-[40px] rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-[#F2F1EC]/90 dark:bg-white/[0.06] text-[#141413] dark:text-[#F2F0EA] hover:border-[#FF4F00]/40 hover:text-[#C43C00] dark:hover:text-[#FF7033] font-mono text-xs uppercase tracking-wider font-medium active:scale-[0.96] transition-transform duration-150 ease-out cursor-pointer inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
           <span>Xóa bộ lọc tìm kiếm</span>
-          <kbd class="px-1.5 py-0.5 rounded-[2px] bg-white dark:bg-[#141414] text-[10px] font-mono font-semibold text-[#63625C] dark:text-[#8E8C84] border border-[#D0CEC4] dark:border-[#2B2B2B]">Esc</kbd>
+          <kbd class="px-1.5 py-0.5 rounded-md bg-white/80 dark:bg-black/30 text-[10px] font-mono font-semibold text-[#63625C] dark:text-[#8E8C84] border border-black/[0.08] dark:border-white/[0.1]">Esc</kbd>
         </button>
       </div>
     `.trim();
   }
 
   return `
-    <div class="swiss-matrix-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 xl:gap-5">
       ${toolsList.map((t, idx) => renderToolCard(t, idx)).join('')}
     </div>
   `.trim();
@@ -48,11 +48,11 @@ export function renderDashboardPage() {
 
   return `
     <div id="dashboardRoot" class="animate-fadeIn pb-12 md:pb-16 touch-pan-y">
-      <div class="lg:flex lg:items-start lg:gap-8 xl:gap-10 space-y-5 lg:space-y-0">
+      <div class="lg:flex lg:items-start lg:gap-7 xl:gap-8 space-y-5 lg:space-y-0">
 
-        <!-- Left Sticky Swiss Rail (Desktop) / Horizontal Scroll Tabs (Mobile) -->
-        <aside class="lg:w-[220px] xl:w-[236px] shrink-0 lg:sticky lg:top-[84px] lg:border-r lg:border-[#D0CEC4] dark:lg:border-[#2B2B2B] lg:pr-6">
-          <div class="hidden lg:block pb-6 mb-5 border-b border-[#D0CEC4] dark:border-[#2B2B2B]">
+        <!-- Left Sticky Rail (Desktop) / Horizontal Scroll Tabs (Mobile) -->
+        <aside class="lg:w-[224px] xl:w-[240px] shrink-0 lg:sticky lg:top-[84px] lg:border-r lg:border-black/[0.08] dark:lg:border-white/[0.08] lg:pr-5 xl:pr-6">
+          <div class="hidden lg:block pb-5 mb-4 border-b border-black/[0.08] dark:border-white/[0.08]">
             <div id="swissTotalCountValue" class="text-[56px] xl:text-[64px] leading-none font-light tracking-[-0.04em] tabular-nums text-[#141413] dark:text-[#F2F0EA]">
               ${String(tools.length).padStart(2, '0')}
             </div>
@@ -177,6 +177,17 @@ export function attachDashboardListeners(onReRender) {
         });
       } else {
         targetBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    // 1b. If scrolled below the grid header, smoothly scroll window back to show it below sticky header
+    const gridAnchor = document.getElementById('toolsCountLabel') || document.getElementById('toolsGridContainer');
+    if (gridAnchor && typeof window !== 'undefined' && typeof gridAnchor.getBoundingClientRect === 'function') {
+      const STICKY_HEADER_OFFSET = 84;
+      const rect = gridAnchor.getBoundingClientRect();
+      if (rect.top < STICKY_HEADER_OFFSET - 8) {
+        const targetTop = Math.max(0, (window.scrollY || window.pageYOffset || 0) + rect.top - STICKY_HEADER_OFFSET);
+        window.scrollTo({ top: targetTop, behavior: 'smooth' });
       }
     }
 

@@ -30,7 +30,7 @@ export function syncHeaderUserProfile(profile = null) {
   const displayName = updated.name || (isAdminAuthenticated() ? 'Duy' : 'Khách');
 
   if (avatarEl) {
-    avatarEl.className = `relative flex w-8 h-8 min-w-[32px] max-w-[32px] max-h-[32px] rounded-[2px] overflow-hidden items-center justify-center font-mono font-bold text-xs border border-[#D0CEC4] dark:border-[#2B2B2B] transition-transform duration-150 group-hover:scale-105 shrink-0 bg-gradient-to-tr ${getAvatarGradient(updated.name)}`;
+    avatarEl.className = `relative flex w-8 h-8 min-w-[32px] max-w-[32px] max-h-[32px] rounded-xl overflow-hidden items-center justify-center font-mono font-bold text-xs border border-black/[0.08] dark:border-white/[0.12] transition-transform duration-150 ease-out group-hover:scale-105 shrink-0 bg-gradient-to-tr ${getAvatarGradient(updated.name)}`;
     avatarEl.innerHTML = renderAvatarInnerHtml(updated.avatar, updated.name);
   }
   if (nameEl) {
@@ -72,18 +72,18 @@ export function renderHeader() {
   const toolCount = allTools.length || 21;
 
   return `
-    <header class="sticky top-0 z-40 w-full glass-panel px-3 sm:px-6 lg:px-8 py-2.5">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+    <header class="sticky top-0 z-40 w-full glass-panel px-4 sm:px-6 lg:px-8 xl:px-10 py-2.5">
+      <div class="max-w-[1680px] mx-auto flex items-center justify-between gap-2 sm:gap-4 min-w-0">
         
-        <!-- Left: Clean Swiss Industrial Branding -->
-        <a href="#" aria-label="Về trang chủ DuyD3vStudio" class="flex items-center gap-2 sm:gap-3 cursor-pointer select-none shrink-0 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] rounded-[2px] min-w-[44px] min-h-[44px]">
-          <img src="src/assets/logo-ds.svg?v=26.1" alt="DuyD3vStudio" class="w-8 h-8 sm:w-9 sm:h-9 rounded-[4px] object-contain shrink-0 transition-transform duration-150 group-hover:scale-[1.03]" />
+        <!-- Left: Clean Studio Branding -->
+        <a href="#" aria-label="Về trang chủ DuyD3vStudio" class="flex items-center gap-2 sm:gap-3 cursor-pointer select-none shrink-0 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] rounded-xl min-w-[44px] min-h-[44px] active:scale-[0.98] transition-transform duration-150 ease-out">
+          <img src="src/assets/logo-ds.svg?v=26.1" alt="DuyD3vStudio" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-contain shrink-0 transition-transform duration-150 ease-out group-hover:scale-[1.04]" />
           <span class="hidden xs:inline font-bold text-sm sm:text-base lg:text-[17px] tracking-[-0.025em] text-[#141413] dark:text-[#F2F0EA] whitespace-nowrap">DuyD3vStudio</span>
-          <span class="hidden lg:inline font-mono text-[11px] text-[#63625C] dark:text-[#8E8C84] tracking-tight">[STUDIO]</span>
+          <span class="hidden lg:inline font-mono text-[11px] text-[#63625C] dark:text-[#8E8C84] px-1.5 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] tracking-tight">STUDIO</span>
         </a>
 
-        <!-- Center: Flat Industrial Search Bar (Desktop) -->
-        <div class="hidden md:flex flex-1 max-w-md mx-6">
+        <!-- Center: Minimal Frosted Search Bar (Desktop) -->
+        <div class="hidden md:flex flex-1 max-w-lg mx-6">
           <div class="relative w-full group/search">
             <i data-lucide="search" class="w-4 h-4 text-[#63625C] dark:text-[#8E8C84] absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors group-focus-within/search:text-[#FF4F00]"></i>
             <input 
@@ -91,35 +91,35 @@ export function renderHeader() {
               id="globalSearchInput"
               role="searchbox"
               aria-label="Tìm kiếm công cụ"
-              placeholder="TÌM TRONG ${toolCount} CÔNG CỤ..." 
-              class="w-full glass-search rounded-[2px] pl-10 pr-14 py-2 text-xs font-mono tracking-wide text-[#141413] dark:text-[#F2F0EA] placeholder-[#63625C] dark:placeholder-[#8E8C84] focus:outline-none transition"
+              placeholder="Tìm trong ${toolCount} công cụ..." 
+              class="w-full glass-search rounded-xl pl-10 pr-14 py-2 text-xs font-medium tracking-wide text-[#141413] dark:text-[#F2F0EA] placeholder-[#63625C] dark:placeholder-[#8E8C84] focus:outline-none transition"
             >
-            <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[11px] font-mono text-[#63625C] dark:text-[#8E8C84] bg-[#F2F1EC] dark:bg-[#1B1B1B] rounded-[2px] border border-[#D0CEC4] dark:border-[#2B2B2B]">⌘K</kbd>
+            <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[11px] font-mono text-[#63625C] dark:text-[#8E8C84] bg-black/[0.05] dark:bg-white/[0.08] rounded-md border border-black/[0.06] dark:border-white/[0.08]">⌘K</kbd>
           </div>
         </div>
 
-        <!-- Right: Flat Hairline Utility Bar -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          <div class="flex items-center bg-white dark:bg-[#141414] rounded-[2px] border border-[#D0CEC4] dark:border-[#2B2B2B] divide-x divide-[#D0CEC4] dark:divide-[#2B2B2B] overflow-hidden">
+        <!-- Right: Translucent Glass Utility Capsule -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="flex items-center gap-0.5 p-0.5 rounded-2xl bg-white/75 dark:bg-[#1A1A1A]/75 border border-black/[0.07] dark:border-white/[0.08] shadow-xs">
             <!-- Mobile Search Toggle Button -->
-            <button type="button" id="btnMobileSearchToggle" title="Tìm kiếm công cụ" aria-label="Tìm kiếm công cụ" class="md:hidden inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#141413] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-[#1B1B1B] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+            <button type="button" id="btnMobileSearchToggle" title="Tìm kiếm công cụ" aria-label="Tìm kiếm công cụ" class="md:hidden inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-[#474642] hover:text-[#141413] hover:bg-black/[0.05] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="search" class="w-4 h-4"></i>
             </button>
 
             <!-- Storage Drive Link -->
-            <a href="#storage" title="Bộ nhớ lưu trữ" aria-label="Bộ nhớ lưu trữ" class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#141413] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-[#1B1B1B] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+            <a href="#storage" title="Bộ nhớ lưu trữ" aria-label="Bộ nhớ lưu trữ" class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-[#474642] hover:text-[#141413] hover:bg-black/[0.05] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="hard-drive" class="w-4 h-4"></i>
             </a>
 
             <!-- History Link (Desktop only) -->
-            <a href="#history" title="Lịch sử tác vụ" aria-label="Lịch sử tác vụ" class="hidden sm:inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#141413] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-[#1B1B1B] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+            <a href="#history" title="Lịch sử tác vụ" aria-label="Lịch sử tác vụ" class="hidden sm:inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-[#474642] hover:text-[#141413] hover:bg-black/[0.05] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="clock" class="w-4 h-4"></i>
             </a>
 
             <!-- Trash Bin Link -->
-            <a href="#trash" id="headerTrashBtn" title="Thùng rác" aria-label="Thùng rác" class="relative inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#C43C00] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#FF7033] dark:hover:bg-[#1B1B1B] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+            <a href="#trash" id="headerTrashBtn" title="Thùng rác" aria-label="Thùng rác" class="relative inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-[#474642] hover:text-[#C43C00] hover:bg-black/[0.05] dark:text-[#B8B5AC] dark:hover:text-[#FF7033] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
-              <span id="headerTrashDot" class="${trashCount > 0 ? '' : 'hidden'} absolute top-2 right-2 w-1.5 h-1.5 bg-[#FF4F00]"></span>
+              <span id="headerTrashDot" class="${trashCount > 0 ? '' : 'hidden'} absolute top-2 right-2 w-1.5 h-1.5 bg-[#FF4F00] rounded-full"></span>
             </a>
 
             <!-- Pure System Status Dot (Non-clickable, Indicator Only) -->
@@ -127,7 +127,7 @@ export function renderHeader() {
                  role="status"
                  aria-label="Trạng thái hệ thống"
                  title="Trực tuyến" 
-                 class="hidden sm:inline-flex items-center justify-center w-8 h-11 px-1 select-none">
+                 class="hidden sm:inline-flex items-center justify-center w-7 h-11 px-1 select-none">
               <span id="headerSystemDot" class="specular-status-dot specular-status-dot-emerald"></span>
             </div>
 
@@ -135,12 +135,13 @@ export function renderHeader() {
             <button id="btnSoundToggle" 
                     title="${soundTitle}" 
                     aria-label="${isSoundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}" 
-                    class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#141413] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-[#1B1B1B] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+                    aria-pressed="${isSoundEnabled ? 'true' : 'false'}"
+                    class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl ${isSoundEnabled ? 'text-[#474642] dark:text-[#B8B5AC]' : 'text-[#8E8C84] dark:text-[#6E6C66]'} hover:text-[#141413] hover:bg-black/[0.05] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="${isSoundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>
             </button>
 
             <!-- Theme Toggle Button -->
-            <button id="btnThemeToggle" title="${isDark ? 'Giao diện sáng' : 'Giao diện tối'}" aria-label="${isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}" class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#141413] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-[#1B1B1B] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+            <button id="btnThemeToggle" title="${isDark ? 'Giao diện sáng' : 'Giao diện tối'}" aria-label="${isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}" class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-[#474642] hover:text-[#141413] hover:bg-black/[0.05] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="${isDark ? 'sun' : 'moon'}" class="w-4 h-4"></i>
             </button>
           </div>
@@ -151,15 +152,15 @@ export function renderHeader() {
             id="headerProfileBtn" 
             title="${userProfile.name ? `Hồ sơ: ${escapeHtml(userProfile.name)}` : 'Hồ sơ người dùng'}" 
             aria-label="Hồ sơ người dùng & Đổi avatar" 
-            class="relative flex items-center gap-1.5 sm:gap-2 p-1 sm:pl-1 sm:pr-2.5 min-w-[44px] min-h-[44px] rounded-[2px] bg-white dark:bg-[#141414] border border-[#D0CEC4] dark:border-[#2B2B2B] hover:border-[#141413] dark:hover:border-[#52524E] transition cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]"
+            class="relative flex items-center gap-1.5 sm:gap-2 p-1 sm:pl-1.5 sm:pr-3 min-w-[44px] min-h-[44px] rounded-2xl bg-white/75 dark:bg-[#1A1A1A]/75 border border-black/[0.07] dark:border-white/[0.08] hover:border-black/[0.15] dark:hover:border-white/[0.18] shadow-xs active:scale-95 transition-[transform,border-color,background-color] duration-150 ease-out cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]"
           >
-            <div id="headerUserAvatar" class="relative flex w-8 h-8 min-w-[32px] max-w-[32px] max-h-[32px] rounded-[2px] overflow-hidden items-center justify-center font-mono font-bold text-xs border border-[#D0CEC4] dark:border-[#2B2B2B] transition-transform duration-150 group-hover:scale-105 shrink-0 bg-gradient-to-tr ${gradientClass}">
+            <div id="headerUserAvatar" class="relative flex w-8 h-8 min-w-[32px] max-w-[32px] max-h-[32px] rounded-xl overflow-hidden items-center justify-center font-mono font-bold text-xs border border-black/[0.08] dark:border-white/[0.12] transition-transform duration-150 ease-out group-hover:scale-105 shrink-0 bg-gradient-to-tr ${gradientClass}">
               ${avatarHtml}
             </div>
-            <span id="headerUserNameText" class="hidden xs:inline font-mono text-xs uppercase tracking-wider font-semibold text-[#141413] dark:text-[#F2F0EA] max-w-[85px] truncate leading-none text-left">
+            <span id="headerUserNameText" class="hidden xs:inline font-mono text-xs uppercase tracking-wider font-semibold text-[#141413] dark:text-[#F2F0EA] max-w-[88px] truncate leading-none text-left">
               ${escapeHtml(displayName)}
             </span>
-            <span id="headerProfileDot" class="${hasOnboardingDot ? '' : 'hidden'} absolute top-1 right-1 w-1.5 h-1.5 bg-[#FF4F00]"></span>
+            <span id="headerProfileDot" class="${hasOnboardingDot ? '' : 'hidden'} absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#FF4F00] rounded-full"></span>
           </button>
 
         </div>
@@ -167,17 +168,17 @@ export function renderHeader() {
       </div>
 
       <!-- Mobile Collapsible Search Bar Drawer -->
-      <div id="mobileSearchDrawer" class="hidden md:hidden max-w-7xl mx-auto pt-2.5 pb-1 animate-fadeIn">
+      <div id="mobileSearchDrawer" class="hidden md:hidden max-w-[1680px] mx-auto pt-2.5 pb-1 animate-fadeIn">
         <div class="relative w-full">
           <i data-lucide="search" class="w-4 h-4 text-[#63625C] dark:text-[#8E8C84] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
           <input 
             type="search" 
             id="mobileSearchInput"
             aria-label="Tìm kiếm công cụ trên di động"
-            placeholder="TÌM TRONG ${toolCount} CÔNG CỤ..." 
-            class="w-full glass-search rounded-[2px] pl-10 pr-10 py-2.5 text-xs font-mono tracking-wide text-[#141413] dark:text-[#F2F0EA] placeholder-[#63625C] dark:placeholder-[#8E8C84] focus:outline-none transition"
+            placeholder="Tìm trong ${toolCount} công cụ..." 
+            class="w-full glass-search rounded-xl pl-10 pr-12 py-2.5 text-xs font-medium tracking-wide text-[#141413] dark:text-[#F2F0EA] placeholder-[#63625C] dark:placeholder-[#8E8C84] focus:outline-none transition"
           >
-          <button type="button" id="btnCloseMobileSearch" aria-label="Đóng tìm kiếm" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 min-w-[36px] min-h-[36px] rounded-[2px] flex items-center justify-center text-[#63625C] hover:text-[#141413] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] cursor-pointer">
+          <button type="button" id="btnCloseMobileSearch" aria-label="Đóng tìm kiếm" class="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[#63625C] hover:text-[#141413] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] active:scale-95 transition-transform duration-150 ease-out cursor-pointer">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
@@ -286,17 +287,24 @@ export function attachHeaderListeners(onSearch) {
   const btnSound = document.getElementById('btnSoundToggle');
   const updateSoundUI = (enabled) => {
     if (!btnSound) return;
+    const isOn = Boolean(enabled);
     const isAuth = isAdminAuthenticated();
-    const title = enabled 
+    const title = isOn 
       ? (isAuth ? 'Tắt âm thanh (Click đúp để mở bảng điều khiển Admin)' : 'Tắt âm thanh') 
       : (isAuth ? 'Bật âm thanh (Click đúp để mở bảng điều khiển Admin)' : 'Bật âm thanh');
     btnSound.title = title;
-    btnSound.setAttribute('aria-label', enabled ? 'Tắt âm thanh' : 'Bật âm thanh');
-    btnSound.innerHTML = `<i data-lucide="${enabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>`;
+    btnSound.setAttribute('aria-label', isOn ? 'Tắt âm thanh' : 'Bật âm thanh');
+    btnSound.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    btnSound.classList.toggle('text-[#474642]', isOn);
+    btnSound.classList.toggle('dark:text-[#B8B5AC]', isOn);
+    btnSound.classList.toggle('text-[#8E8C84]', !isOn);
+    btnSound.classList.toggle('dark:text-[#6E6C66]', !isOn);
+    btnSound.innerHTML = `<i data-lucide="${isOn ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
     if (window.lucide) window.lucide.createIcons({ root: btnSound });
   };
 
   if (btnSound) {
+    updateSoundUI(soundEngine.isEnabled());
     let pressTimer = null;
     let isLongPress = false;
     const triggerSoundModal = () =>
@@ -353,10 +361,19 @@ export function attachHeaderListeners(onSearch) {
     });
   }
 
-  // Sync sound state change if toggled elsewhere
-  window.addEventListener('ds:sound-state-change', (e) => {
+  // Sync sound state change if toggled elsewhere or in another tab
+  const onSoundStateChange = (e) => {
     if (e.detail?.enabled !== undefined) {
       updateSoundUI(e.detail.enabled);
+    } else {
+      updateSoundUI(soundEngine.isEnabled());
+    }
+  };
+  window.addEventListener('ds:sound-state-change', onSoundStateChange);
+  window.addEventListener('ds:sound-change', onSoundStateChange);
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'ds_sound_enabled') {
+      updateSoundUI(e.newValue !== 'false');
     }
   });
 

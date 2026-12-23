@@ -16,35 +16,38 @@ describe('Milestone 1 Empirical Adversarial Suite: Concentric Squircle Geometry 
   const toolRegistrySource = fs.readFileSync(toolRegistryPath, 'utf-8');
 
   // =========================================================================
-  // 1. 3B Swiss Industrial Geometry & Optical Proportions
+  // 1. Harmonized Squircle Glass Geometry & Tier Non-Collision Proportions
   // =========================================================================
-  describe('1. 3B Swiss Industrial Geometry & Optical Proportions', () => {
-    it('1.1 Outer card wrapper enforces !rounded-none with important specificity', () => {
-      expect(toolCardSource).toMatch(/class="[^"]*!rounded-none[^"]*"/);
+  describe('1. Harmonized Squircle Glass Geometry & Tier Non-Collision Proportions', () => {
+    it('1.1 Outer card wrapper enforces !rounded-2xl with important specificity', () => {
+      expect(toolCardSource).toMatch(/class="[^"]*!rounded-2xl[^"]*"/);
 
       const classMatch = toolCardSource.match(/class="tool-card linear-card\$\{tierCardClass\}([^"]+)"/);
       expect(classMatch).not.toBeNull();
       const classes = classMatch![1];
-      expect(classes).toContain('!rounded-none');
+      expect(classes).toContain('!rounded-2xl');
       expect(classes).toContain('overflow-hidden');
     });
 
-    it('1.2 Top 3px Braun Orange accent bar uses swiss-top-accent and bg-[#FF4F00]', () => {
-      expect(toolCardSource).toContain('swiss-top-accent');
-      expect(toolCardSource).toContain('h-[3px] bg-[#FF4F00]');
+    it('1.2 Non-tier glass cards use subtle rounded Braun Orange hover rim without clashing on RPG Tier frames', () => {
+      expect(toolCardSource).toContain('!tierConfig');
+      expect(toolCardSource).toContain('tool-hover-accent');
+      expect(toolCardSource).toContain('h-[2px] rounded-b-full bg-[#FF4F00]');
     });
 
-    it('1.3 Inner icon container uses flat Swiss rounded-[2px] border box', () => {
-      expect(toolCardSource).toMatch(/rounded-\[2px\][^>]+tool-accent-box/);
+    it('1.3 Inner icon container uses harmonized rounded-xl box with tool-accent-box', () => {
+      expect(toolCardSource).toMatch(/rounded-xl[^>]+tool-accent-box/);
     });
 
-    it('1.4 Swiss index counter uses zero-padded monospace tabular-nums format', () => {
+    it('1.4 Index counter uses zero-padded monospace tabular-nums with corner-armor inset clearance', () => {
       expect(toolCardSource).toContain("String(typeof index === 'number' ? index + 1 : (tool.order || 1)).padStart(2, '0')");
-      expect(toolCardSource).toContain('font-mono text-xs tabular-nums');
+      expect(toolCardSource).toContain('font-mono text-[11px] tabular-nums');
+      expect(toolCardSource).toContain("pt-2.5 pl-2.5 pr-2 sm:pl-3 sm:pr-2.5");
+      expect(toolCardSource).toContain("tier-copy-row pb-1");
     });
 
-    it('1.5 Spec badges maintain flat industrial hierarchy with rounded-[2px]', () => {
-      expect(toolCardSource).toContain('rounded-[2px]');
+    it('1.5 Spec badges maintain cohesive rounded-lg monospace tabular-nums hierarchy', () => {
+      expect(toolCardSource).toContain('rounded-lg');
       expect(toolCardSource).toContain('text-[11px]');
       expect(toolCardSource).toContain('font-mono');
       expect(toolCardSource).toContain('tabular-nums');
@@ -69,11 +72,11 @@ describe('Milestone 1 Empirical Adversarial Suite: Concentric Squircle Geometry 
       expect(cardTiersCss).not.toMatch(/border-radius\s*:\s*[^;]+!important/i);
     });
 
-    it('2.3 !rounded-none generates border-radius: 0px !important which decisively overrides 1rem in CSS cascade', () => {
-      const hasTailwindBang = toolCardSource.includes('!rounded-none');
+    it('2.3 !rounded-2xl harmonizes cleanly with .tier-card 1rem radius without conflict', () => {
+      const hasRounded2xl = toolCardSource.includes('!rounded-2xl');
       const tierCssHasImportant = /border-radius\s*:[^;]+!important/i.test(cardTiersCss);
 
-      expect(hasTailwindBang).toBe(true);
+      expect(hasRounded2xl).toBe(true);
       expect(tierCssHasImportant).toBe(false);
     });
 
@@ -96,22 +99,25 @@ describe('Milestone 1 Empirical Adversarial Suite: Concentric Squircle Geometry 
   });
 
   // =========================================================================
-  // 3. CategoryFilters Swiss Rail Aesthetics & Micro-Press
+  // 3. CategoryFilters Translucent Glass Rail & Spring Micro-Press
   // =========================================================================
-  describe('3. CategoryFilters Swiss Rail & Tactile Micro-Press', () => {
-    it('3.1 Active filter uses sharp industrial styling with light chalk and dark cream twins', () => {
-      expect(categoryFiltersSource).toContain('bg-[#141413] text-[#F2F1EC]');
-      expect(categoryFiltersSource).toContain('dark:bg-[#F2F0EA] dark:text-[#0E0E0E]');
-      expect(categoryFiltersSource).toContain('lg:bg-transparent');
+  describe('3. CategoryFilters Translucent Glass Rail & Spring Micro-Press', () => {
+    it('3.1 Active filter uses cohesive translucent rounded-xl pill styling in light and dark modes', () => {
+      expect(categoryFiltersSource).toContain('rounded-xl');
+      expect(categoryFiltersSource).toContain('bg-[#FF4F00]/[0.12] text-[#9A3400]');
+      expect(categoryFiltersSource).toContain('dark:bg-[#FF4F00]/[0.18] dark:text-[#FF9E6E]');
+      expect(categoryFiltersSource).toContain('lg:bg-white/80');
+      expect(categoryFiltersSource).toContain('dark:lg:bg-white/[0.08]');
     });
 
-    it('3.2 Inactive filter uses flat matte borders in mobile pills and transparent hover rows on desktop rail', () => {
-      expect(categoryFiltersSource).toContain('bg-white text-[#5E5D57] border border-[#D0CEC4]');
-      expect(categoryFiltersSource).toContain('dark:bg-[#141414] dark:text-[#8E8C84] dark:border-[#2B2B2B]');
+    it('3.2 Inactive filter uses soft translucent glass borders in mobile pills and transparent hover rows on desktop rail', () => {
+      expect(categoryFiltersSource).toContain('bg-white/70 text-[#474642] border border-black/[0.08]');
+      expect(categoryFiltersSource).toContain('dark:bg-white/[0.04] dark:text-[#A3A198] dark:border-white/[0.08]');
       expect(categoryFiltersSource).toContain('dark:hover:text-[#F2F0EA]');
     });
 
-    it('3.3 Active indicator square uses Braun International Orange bg-[#FF4F00]', () => {
+    it('3.3 Active indicator dot uses rounded-full Braun International Orange bg-[#FF4F00]', () => {
+      expect(categoryFiltersSource).toContain('rounded-full');
       expect(categoryFiltersSource).toContain("isActive ? 'bg-[#FF4F00]' : 'bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0'");
     });
 
@@ -122,13 +128,14 @@ describe('Milestone 1 Empirical Adversarial Suite: Concentric Squircle Geometry 
       expect(categoryFiltersSource).toContain('filter-count-badge');
     });
 
-    it('3.5 Micro-press scaling is calibrated to physical mass: active:scale-[0.985] on cards and active:scale-[0.96] on pills', () => {
+    it('3.5 Micro-press & hover spring scaling is GPU-composited: hover:-translate-y-0.5 active:scale-[0.985] on cards and active:scale-[0.96] on pills', () => {
+      expect(toolCardSource).toContain('hover:-translate-y-0.5');
       expect(toolCardSource).toContain('active:scale-[0.985]');
       expect(toolCardSource).toContain('touch-manipulation');
       expect(toolCardSource).toContain('transition-transform duration-150 ease-out');
 
       expect(categoryFiltersSource).toContain('active:scale-[0.96]');
-      expect(categoryFiltersSource).toContain('transition-transform duration-100 ease-out');
+      expect(categoryFiltersSource).toContain('transition-transform duration-150 ease-out');
     });
   });
 

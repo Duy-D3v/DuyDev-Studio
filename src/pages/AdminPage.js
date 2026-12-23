@@ -163,7 +163,7 @@ function renderUnlockedDashboardView() {
   const codes = traffic.statusCodes || {};
 
   return `
-    <div class="max-w-7xl mx-auto space-y-6 pb-28 animate-fadeIn">
+    <div class="max-w-[1680px] mx-auto space-y-6 pb-28 animate-fadeIn">
       <!-- 1. Top Header & Control Bar -->
       <div class="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-white/5 backdrop-blur-xl shadow-xl flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">

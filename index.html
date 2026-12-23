@@ -194,21 +194,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   
   <!-- Pre-Compiled Static Tailwind CSS v3 -->
-  <link rel="stylesheet" href="src/styles/tailwind.generated.css?v=25.6">
+  <link rel="stylesheet" href="src/styles/tailwind.generated.css?v=25.7">
 
   <!-- Lucide Icons (Deferred so #appInstantShell paints Frame 0 without parser stall) -->
   <script src="src/vendor/lucide.min.js" defer></script>
 
   <!-- Stitch Design Tokens & Core Card CSS -->
-  <link rel="stylesheet" href="src/styles/stitch-tokens.css?v=25.6">
-  <link rel="stylesheet" href="src/styles/card-tiers-10.css?v=25.6">
+  <link rel="stylesheet" href="src/styles/stitch-tokens.css?v=25.7">
+  <link rel="stylesheet" href="src/styles/card-tiers-10.css?v=25.7">
   <!-- Tool-only CSS loaded non-blocking so Dashboard paints Frame 0 immediately -->
-  <link rel="stylesheet" href="src/styles/studocu.css?v=25.6" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="src/styles/scribd.css?v=25.6" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="src/styles/highlight-theme.css?v=25.6" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="src/styles/studocu.css?v=25.7" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="src/styles/scribd.css?v=25.7" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="src/styles/highlight-theme.css?v=25.7" media="print" onload="this.media='all'">
 
   <!-- High-Priority Module Preloads for Instant First Paint & Seamless Hydration -->
-  <link rel="modulepreload" href="src/app.js?v=25.6">
+  <link rel="modulepreload" href="src/app.js?v=25.7">
   <link rel="modulepreload" href="src/hooks/useToolRegistry.js">
   <link rel="modulepreload" href="src/hooks/useTheme.js">
   <link rel="modulepreload" href="src/pages/DashboardPage.js">
@@ -612,18 +612,18 @@
       
       <div id="headerContainer" class="w-full">
 
-    <header class="sticky top-0 z-40 w-full glass-panel px-3 sm:px-6 lg:px-8 py-2.5">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+    <header class="sticky top-0 z-40 w-full glass-panel px-4 sm:px-6 lg:px-8 xl:px-10 py-2.5">
+      <div class="max-w-[1680px] mx-auto flex items-center justify-between gap-2 sm:gap-4 min-w-0">
         
-        <!-- Left: Clean Swiss Industrial Branding -->
-        <a href="#" aria-label="Về trang chủ DuyD3vStudio" class="flex items-center gap-2 sm:gap-3 cursor-pointer select-none shrink-0 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] rounded-[2px] min-w-[44px] min-h-[44px]">
-          <img src="src/assets/logo-ds.svg?v=26.1" alt="DuyD3vStudio" class="w-8 h-8 sm:w-9 sm:h-9 rounded-[4px] object-contain shrink-0 transition-transform duration-150 group-hover:scale-[1.03]" />
+        <!-- Left: Clean Studio Branding -->
+        <a href="#" aria-label="Về trang chủ DuyD3vStudio" class="flex items-center gap-2 sm:gap-3 cursor-pointer select-none shrink-0 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] rounded-xl min-w-[44px] min-h-[44px] active:scale-[0.98] transition-transform duration-150 ease-out">
+          <img src="src/assets/logo-ds.svg?v=26.1" alt="DuyD3vStudio" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-contain shrink-0 transition-transform duration-150 ease-out group-hover:scale-[1.04]" />
           <span class="hidden xs:inline font-bold text-sm sm:text-base lg:text-[17px] tracking-[-0.025em] text-[#141413] dark:text-[#F2F0EA] whitespace-nowrap">DuyD3vStudio</span>
-          <span class="hidden lg:inline font-mono text-[11px] text-[#63625C] dark:text-[#8E8C84] tracking-tight">[STUDIO]</span>
+          <span class="hidden lg:inline font-mono text-[11px] text-[#63625C] dark:text-[#8E8C84] px-1.5 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] tracking-tight">STUDIO</span>
         </a>
 
-        <!-- Center: Flat Industrial Search Bar (Desktop) -->
-        <div class="hidden md:flex flex-1 max-w-md mx-6">
+        <!-- Center: Minimal Frosted Search Bar (Desktop) -->
+        <div class="hidden md:flex flex-1 max-w-lg mx-6">
           <div class="relative w-full group/search">
             <i data-lucide="search" class="w-4 h-4 text-[#63625C] dark:text-[#8E8C84] absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors group-focus-within/search:text-[#FF4F00]"></i>
             <input 
@@ -631,35 +631,35 @@
               id="globalSearchInput"
               role="searchbox"
               aria-label="Tìm kiếm công cụ"
-              placeholder="TÌM TRONG 21 CÔNG CỤ..." 
-              class="w-full glass-search rounded-[2px] pl-10 pr-14 py-2 text-xs font-mono tracking-wide text-[#141413] dark:text-[#F2F0EA] placeholder-[#63625C] dark:placeholder-[#8E8C84] focus:outline-none transition"
+              placeholder="Tìm trong 21 công cụ..." 
+              class="w-full glass-search rounded-xl pl-10 pr-14 py-2 text-xs font-medium tracking-wide text-[#141413] dark:text-[#F2F0EA] placeholder-[#63625C] dark:placeholder-[#8E8C84] focus:outline-none transition"
             >
-            <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[11px] font-mono text-[#63625C] dark:text-[#8E8C84] bg-[#F2F1EC] dark:bg-[#1B1B1B] rounded-[2px] border border-[#D0CEC4] dark:border-[#2B2B2B]">⌘K</kbd>
+            <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[11px] font-mono text-[#63625C] dark:text-[#8E8C84] bg-black/[0.05] dark:bg-white/[0.08] rounded-md border border-black/[0.06] dark:border-white/[0.08]">⌘K</kbd>
           </div>
         </div>
 
-        <!-- Right: Flat Hairline Utility Bar -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          <div class="flex items-center bg-white dark:bg-[#141414] rounded-[2px] border border-[#D0CEC4] dark:border-[#2B2B2B] divide-x divide-[#D0CEC4] dark:divide-[#2B2B2B] overflow-hidden">
+        <!-- Right: Translucent Glass Utility Capsule -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="flex items-center gap-0.5 p-0.5 rounded-2xl bg-white/75 dark:bg-[#1A1A1A]/75 border border-black/[0.07] dark:border-white/[0.08] shadow-xs">
             <!-- Mobile Search Toggle Button -->
-            <button type="button" id="btnMobileSearchToggle" title="Tìm kiếm công cụ" aria-label="Tìm kiếm công cụ" class="md:hidden inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#141413] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-[#1B1B1B] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+            <button type="button" id="btnMobileSearchToggle" title="Tìm kiếm công cụ" aria-label="Tìm kiếm công cụ" class="md:hidden inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-[#474642] hover:text-[#141413] hover:bg-black/[0.05] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="search" class="w-4 h-4"></i>
             </button>
 
             <!-- Storage Drive Link -->
-            <a href="#storage" title="Bộ nhớ lưu trữ" aria-label="Bộ nhớ lưu trữ" class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#141413] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-[#1B1B1B] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+            <a href="#storage" title="Bộ nhớ lưu trữ" aria-label="Bộ nhớ lưu trữ" class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-[#474642] hover:text-[#141413] hover:bg-black/[0.05] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="hard-drive" class="w-4 h-4"></i>
             </a>
 
             <!-- History Link (Desktop only) -->
-            <a href="#history" title="Lịch sử tác vụ" aria-label="Lịch sử tác vụ" class="hidden sm:inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#141413] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-[#1B1B1B] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+            <a href="#history" title="Lịch sử tác vụ" aria-label="Lịch sử tác vụ" class="hidden sm:inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-[#474642] hover:text-[#141413] hover:bg-black/[0.05] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="clock" class="w-4 h-4"></i>
             </a>
 
             <!-- Trash Bin Link -->
-            <a href="#trash" id="headerTrashBtn" title="Thùng rác" aria-label="Thùng rác" class="relative inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#C43C00] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#FF7033] dark:hover:bg-[#1B1B1B] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+            <a href="#trash" id="headerTrashBtn" title="Thùng rác" aria-label="Thùng rác" class="relative inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-[#474642] hover:text-[#C43C00] hover:bg-black/[0.05] dark:text-[#B8B5AC] dark:hover:text-[#FF7033] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
-              <span id="headerTrashDot" class="hidden absolute top-2 right-2 w-1.5 h-1.5 bg-[#FF4F00]"></span>
+              <span id="headerTrashDot" class="hidden absolute top-2 right-2 w-1.5 h-1.5 bg-[#FF4F00] rounded-full"></span>
             </a>
 
             <!-- Pure System Status Dot (Non-clickable, Indicator Only) -->
@@ -667,7 +667,7 @@
                  role="status"
                  aria-label="Trạng thái hệ thống"
                  title="Trực tuyến" 
-                 class="hidden sm:inline-flex items-center justify-center w-8 h-11 px-1 select-none">
+                 class="hidden sm:inline-flex items-center justify-center w-7 h-11 px-1 select-none">
               <span id="headerSystemDot" class="specular-status-dot specular-status-dot-emerald"></span>
             </div>
 
@@ -675,12 +675,13 @@
             <button id="btnSoundToggle" 
                     title="Tắt âm thanh" 
                     aria-label="Tắt âm thanh" 
-                    class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#141413] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-[#1B1B1B] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+                    aria-pressed="true"
+                    class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-[#474642] dark:text-[#B8B5AC] hover:text-[#141413] hover:bg-black/[0.05] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="volume-2" class="w-4 h-4"></i>
             </button>
 
             <!-- Theme Toggle Button -->
-            <button id="btnThemeToggle" title="Giao diện tối" aria-label="Chuyển sang giao diện tối" class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center text-[#474642] hover:text-[#141413] hover:bg-[#F2F1EC] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-[#1B1B1B] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00]">
+            <button id="btnThemeToggle" title="Giao diện tối" aria-label="Chuyển sang giao diện tối" class="inline-flex w-11 h-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-xl text-[#474642] hover:text-[#141413] hover:bg-black/[0.05] dark:text-[#B8B5AC] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.08] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]">
               <i data-lucide="moon" class="w-4 h-4"></i>
             </button>
           </div>
@@ -691,15 +692,15 @@
             id="headerProfileBtn" 
             title="Hồ sơ người dùng" 
             aria-label="Hồ sơ người dùng & Đổi avatar" 
-            class="relative flex items-center gap-1.5 sm:gap-2 p-1 sm:pl-1 sm:pr-2.5 min-w-[44px] min-h-[44px] rounded-[2px] bg-white dark:bg-[#141414] border border-[#D0CEC4] dark:border-[#2B2B2B] hover:border-[#141413] dark:hover:border-[#52524E] transition cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]"
+            class="relative flex items-center gap-1.5 sm:gap-2 p-1 sm:pl-1.5 sm:pr-3 min-w-[44px] min-h-[44px] rounded-2xl bg-white/75 dark:bg-[#1A1A1A]/75 border border-black/[0.07] dark:border-white/[0.08] hover:border-black/[0.15] dark:hover:border-white/[0.18] shadow-xs active:scale-95 transition-[transform,border-color,background-color] duration-150 ease-out cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00]"
           >
-            <div id="headerUserAvatar" class="relative flex w-8 h-8 min-w-[32px] max-w-[32px] max-h-[32px] rounded-[2px] overflow-hidden items-center justify-center font-mono font-bold text-xs border border-[#D0CEC4] dark:border-[#2B2B2B] transition-transform duration-150 group-hover:scale-105 shrink-0 bg-gradient-to-tr from-indigo-500 to-purple-600 text-white">
+            <div id="headerUserAvatar" class="relative flex w-8 h-8 min-w-[32px] max-w-[32px] max-h-[32px] rounded-xl overflow-hidden items-center justify-center font-mono font-bold text-xs border border-black/[0.08] dark:border-white/[0.12] transition-transform duration-150 ease-out group-hover:scale-105 shrink-0 bg-gradient-to-tr from-indigo-500 to-purple-600 text-white">
               <span class="font-bold select-none">D</span>
             </div>
-            <span id="headerUserNameText" class="hidden xs:inline font-mono text-xs uppercase tracking-wider font-semibold text-[#141413] dark:text-[#F2F0EA] max-w-[85px] truncate leading-none text-left">
+            <span id="headerUserNameText" class="hidden xs:inline font-mono text-xs uppercase tracking-wider font-semibold text-[#141413] dark:text-[#F2F0EA] max-w-[88px] truncate leading-none text-left">
               Khách
             </span>
-            <span id="headerProfileDot" class="hidden absolute top-1 right-1 w-1.5 h-1.5 bg-[#FF4F00]"></span>
+            <span id="headerProfileDot" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#FF4F00] rounded-full"></span>
           </button>
 
         </div>
@@ -707,17 +708,17 @@
       </div>
 
       <!-- Mobile Collapsible Search Bar Drawer -->
-      <div id="mobileSearchDrawer" class="hidden md:hidden max-w-7xl mx-auto pt-2.5 pb-1 animate-fadeIn">
+      <div id="mobileSearchDrawer" class="hidden md:hidden max-w-[1680px] mx-auto pt-2.5 pb-1 animate-fadeIn">
         <div class="relative w-full">
           <i data-lucide="search" class="w-4 h-4 text-[#63625C] dark:text-[#8E8C84] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
           <input 
             type="search" 
             id="mobileSearchInput"
             aria-label="Tìm kiếm công cụ trên di động"
-            placeholder="TÌM TRONG 21 CÔNG CỤ..." 
-            class="w-full glass-search rounded-[2px] pl-10 pr-10 py-2.5 text-xs font-mono tracking-wide text-[#141413] dark:text-[#F2F0EA] placeholder-[#63625C] dark:placeholder-[#8E8C84] focus:outline-none transition"
+            placeholder="Tìm trong 21 công cụ..." 
+            class="w-full glass-search rounded-xl pl-10 pr-12 py-2.5 text-xs font-medium tracking-wide text-[#141413] dark:text-[#F2F0EA] placeholder-[#63625C] dark:placeholder-[#8E8C84] focus:outline-none transition"
           >
-          <button type="button" id="btnCloseMobileSearch" aria-label="Đóng tìm kiếm" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 min-w-[36px] min-h-[36px] rounded-[2px] flex items-center justify-center text-[#63625C] hover:text-[#141413] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] cursor-pointer">
+          <button type="button" id="btnCloseMobileSearch" aria-label="Đóng tìm kiếm" class="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[#63625C] hover:text-[#141413] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] active:scale-95 transition-transform duration-150 ease-out cursor-pointer">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
@@ -726,14 +727,14 @@
   
       </div>
 
-      <main id="mainContent" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 lg:px-8 pt-4 pb-36 sm:pt-8 sm:pb-20 lg:pb-24 min-w-0 overflow-x-clip">
+      <main id="mainContent" class="flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 pb-36 sm:pt-6 lg:pt-8 sm:pb-20 lg:pb-24 min-w-0 overflow-x-clip">
 
     <div id="dashboardRoot" class="animate-fadeIn pb-12 md:pb-16 touch-pan-y">
-      <div class="lg:flex lg:items-start lg:gap-8 xl:gap-10 space-y-5 lg:space-y-0">
+      <div class="lg:flex lg:items-start lg:gap-7 xl:gap-8 space-y-5 lg:space-y-0">
 
-        <!-- Left Sticky Swiss Rail (Desktop) / Horizontal Scroll Tabs (Mobile) -->
-        <aside class="lg:w-[220px] xl:w-[236px] shrink-0 lg:sticky lg:top-[84px] lg:border-r lg:border-[#D0CEC4] dark:lg:border-[#2B2B2B] lg:pr-6">
-          <div class="hidden lg:block pb-6 mb-5 border-b border-[#D0CEC4] dark:border-[#2B2B2B]">
+        <!-- Left Sticky Rail (Desktop) / Horizontal Scroll Tabs (Mobile) -->
+        <aside class="lg:w-[224px] xl:w-[240px] shrink-0 lg:sticky lg:top-[84px] lg:border-r lg:border-black/[0.08] dark:lg:border-white/[0.08] lg:pr-5 xl:pr-6">
+          <div class="hidden lg:block pb-5 mb-4 border-b border-black/[0.08] dark:border-white/[0.08]">
             <div id="swissTotalCountValue" class="text-[56px] xl:text-[64px] leading-none font-light tracking-[-0.04em] tabular-nums text-[#141413] dark:text-[#F2F0EA]">
               21
             </div>
@@ -745,7 +746,7 @@
           <div id="dashboardCategoryBarContainer" class="w-full min-w-0 overflow-hidden lg:overflow-visible">
             
     <div class="w-full overflow-x-auto lg:overflow-visible no-scrollbar select-none touch-pan-x">
-      <div id="categoryFilterBar" role="tablist" aria-label="Bộ lọc phân loại công cụ" class="flex lg:flex-col items-center lg:items-stretch gap-1 lg:gap-0.5 min-w-max lg:min-w-0">
+      <div id="categoryFilterBar" role="tablist" aria-label="Bộ lọc phân loại công cụ" class="flex lg:flex-col items-center lg:items-stretch gap-1.5 lg:gap-1 min-w-max lg:min-w-0">
         
             <button 
               type="button"
@@ -753,10 +754,10 @@
               role="tab"
               aria-selected="true"
               aria-pressed="true"
-              class="filter-pill flex items-center px-3 lg:px-2.5 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-[2px] text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-[#141413] text-[#F2F1EC] lg:bg-transparent lg:text-[#141413] dark:bg-[#F2F0EA] dark:text-[#0E0E0E] dark:lg:bg-transparent dark:lg:text-[#F2F0EA] font-semibold border border-[#141413] lg:border-transparent dark:border-[#F2F0EA] dark:lg:border-transparent">
-              <span class="w-1.5 h-1.5 shrink-0 mr-2 bg-[#FF4F00]"></span>
+              class="filter-pill flex items-center px-3 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-150 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-[#FF4F00]/[0.12] text-[#9A3400] border border-[#FF4F00]/40 lg:bg-white/80 lg:text-[#141413] lg:border-black/[0.08] lg:shadow-sm dark:bg-[#FF4F00]/[0.18] dark:text-[#FF9E6E] dark:border-[#FF4F00]/45 dark:lg:bg-white/[0.08] dark:lg:text-[#F2F0EA] dark:lg:border-white/[0.12] dark:lg:shadow-none font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 mr-2 bg-[#FF4F00]"></span>
               <span>Tất cả</span>
-              <span class="filter-count-badge ml-1.5 lg:ml-auto text-[11px] font-mono tabular-nums text-[#F2F1EC]/80 lg:text-[#141413] dark:text-[#0E0E0E]/80 dark:lg:text-[#F2F0EA]">[21]</span>
+              <span class="filter-count-badge ml-1.5 lg:ml-auto text-[11px] font-mono tabular-nums text-[#9A3400] lg:text-[#C43C00] dark:text-[#FF9E6E] dark:lg:text-[#FF7033]">[21]</span>
             </button>
           
             <button 
@@ -765,8 +766,8 @@
               role="tab"
               aria-selected="false"
               aria-pressed="false"
-              class="filter-pill flex items-center px-3 lg:px-2.5 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-[2px] text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white text-[#5E5D57] border border-[#D0CEC4] hover:border-[#141413] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-[#141414] dark:text-[#8E8C84] dark:border-[#2B2B2B] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.04] font-medium">
-              <span class="w-1.5 h-1.5 shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
+              class="filter-pill flex items-center px-3 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-150 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white/70 text-[#474642] border border-black/[0.08] hover:bg-white hover:border-black/[0.16] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-white/[0.04] dark:text-[#A3A198] dark:border-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.05] font-medium">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
               <span>PDF</span>
               <span class="filter-count-badge ml-1.5 lg:ml-auto text-[11px] font-mono tabular-nums text-[#63625C] dark:text-[#8E8C84]">[02]</span>
             </button>
@@ -777,8 +778,8 @@
               role="tab"
               aria-selected="false"
               aria-pressed="false"
-              class="filter-pill flex items-center px-3 lg:px-2.5 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-[2px] text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white text-[#5E5D57] border border-[#D0CEC4] hover:border-[#141413] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-[#141414] dark:text-[#8E8C84] dark:border-[#2B2B2B] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.04] font-medium">
-              <span class="w-1.5 h-1.5 shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
+              class="filter-pill flex items-center px-3 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-150 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white/70 text-[#474642] border border-black/[0.08] hover:bg-white hover:border-black/[0.16] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-white/[0.04] dark:text-[#A3A198] dark:border-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.05] font-medium">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
               <span>Chuyển đổi</span>
               <span class="filter-count-badge ml-1.5 lg:ml-auto text-[11px] font-mono tabular-nums text-[#63625C] dark:text-[#8E8C84]">[02]</span>
             </button>
@@ -789,8 +790,8 @@
               role="tab"
               aria-selected="false"
               aria-pressed="false"
-              class="filter-pill flex items-center px-3 lg:px-2.5 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-[2px] text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white text-[#5E5D57] border border-[#D0CEC4] hover:border-[#141413] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-[#141414] dark:text-[#8E8C84] dark:border-[#2B2B2B] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.04] font-medium">
-              <span class="w-1.5 h-1.5 shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
+              class="filter-pill flex items-center px-3 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-150 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white/70 text-[#474642] border border-black/[0.08] hover:bg-white hover:border-black/[0.16] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-white/[0.04] dark:text-[#A3A198] dark:border-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.05] font-medium">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
               <span>File nén</span>
               <span class="filter-count-badge ml-1.5 lg:ml-auto text-[11px] font-mono tabular-nums text-[#63625C] dark:text-[#8E8C84]">[02]</span>
             </button>
@@ -801,8 +802,8 @@
               role="tab"
               aria-selected="false"
               aria-pressed="false"
-              class="filter-pill flex items-center px-3 lg:px-2.5 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-[2px] text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white text-[#5E5D57] border border-[#D0CEC4] hover:border-[#141413] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-[#141414] dark:text-[#8E8C84] dark:border-[#2B2B2B] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.04] font-medium">
-              <span class="w-1.5 h-1.5 shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
+              class="filter-pill flex items-center px-3 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-150 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white/70 text-[#474642] border border-black/[0.08] hover:bg-white hover:border-black/[0.16] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-white/[0.04] dark:text-[#A3A198] dark:border-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.05] font-medium">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
               <span>Mã QR</span>
               <span class="filter-count-badge ml-1.5 lg:ml-auto text-[11px] font-mono tabular-nums text-[#63625C] dark:text-[#8E8C84]">[02]</span>
             </button>
@@ -813,8 +814,8 @@
               role="tab"
               aria-selected="false"
               aria-pressed="false"
-              class="filter-pill flex items-center px-3 lg:px-2.5 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-[2px] text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white text-[#5E5D57] border border-[#D0CEC4] hover:border-[#141413] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-[#141414] dark:text-[#8E8C84] dark:border-[#2B2B2B] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.04] font-medium">
-              <span class="w-1.5 h-1.5 shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
+              class="filter-pill flex items-center px-3 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-150 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white/70 text-[#474642] border border-black/[0.08] hover:bg-white hover:border-black/[0.16] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-white/[0.04] dark:text-[#A3A198] dark:border-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.05] font-medium">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
               <span>Media</span>
               <span class="filter-count-badge ml-1.5 lg:ml-auto text-[11px] font-mono tabular-nums text-[#63625C] dark:text-[#8E8C84]">[05]</span>
             </button>
@@ -825,8 +826,8 @@
               role="tab"
               aria-selected="false"
               aria-pressed="false"
-              class="filter-pill flex items-center px-3 lg:px-2.5 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-[2px] text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white text-[#5E5D57] border border-[#D0CEC4] hover:border-[#141413] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-[#141414] dark:text-[#8E8C84] dark:border-[#2B2B2B] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.04] font-medium">
-              <span class="w-1.5 h-1.5 shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
+              class="filter-pill flex items-center px-3 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-150 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white/70 text-[#474642] border border-black/[0.08] hover:bg-white hover:border-black/[0.16] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-white/[0.04] dark:text-[#A3A198] dark:border-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.05] font-medium">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
               <span>Tiện ích</span>
               <span class="filter-count-badge ml-1.5 lg:ml-auto text-[11px] font-mono tabular-nums text-[#63625C] dark:text-[#8E8C84]">[05]</span>
             </button>
@@ -837,8 +838,8 @@
               role="tab"
               aria-selected="false"
               aria-pressed="false"
-              class="filter-pill flex items-center px-3 lg:px-2.5 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-[2px] text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-100 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white text-[#5E5D57] border border-[#D0CEC4] hover:border-[#141413] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-[#141414] dark:text-[#8E8C84] dark:border-[#2B2B2B] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.04] font-medium">
-              <span class="w-1.5 h-1.5 shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
+              class="filter-pill flex items-center px-3 py-1.5 min-h-[40px] sm:min-h-[38px] lg:min-h-[40px] rounded-xl text-xs font-mono uppercase tracking-[0.06em] transition-transform duration-150 ease-out whitespace-nowrap active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4F00] bg-white/70 text-[#474642] border border-black/[0.08] hover:bg-white hover:border-black/[0.16] hover:text-[#141413] lg:bg-transparent lg:border-transparent lg:hover:bg-black/[0.04] dark:bg-white/[0.04] dark:text-[#A3A198] dark:border-white/[0.08] dark:hover:bg-white/[0.08] dark:hover:text-[#F2F0EA] dark:lg:bg-transparent dark:lg:border-transparent dark:lg:hover:bg-white/[0.05] font-medium">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 mr-2 bg-[#D0CEC4] dark:bg-[#3A3A36] lg:opacity-0"></span>
               <span>Nâng cao</span>
               <span class="filter-count-badge ml-1.5 lg:ml-auto text-[11px] font-mono tabular-nums text-[#63625C] dark:text-[#8E8C84]">[03]</span>
             </button>
@@ -859,31 +860,33 @@
             </div>
 
             <div id="toolsGridContainer">
-              <div class="swiss-matrix-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 xl:gap-5">
       <a href="#tool/pdf-studio"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="pdf-studio"
        aria-label="PDF Studio - Ghép, tách, xoay, nén, đóng dấu và đọc tài liệu PDF vector."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #F59E0B; --accent-contrast: #B45309;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">01</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">01</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -939,59 +942,61 @@
           Ghép, tách, xoay, nén, đóng dấu và đọc tài liệu PDF vector.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               Nén & Ghép
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Tách & Xoay
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Watermark
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           PDF
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/quiz-generator"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="quiz-generator"
        aria-label="Tạo Bài Tập Trắc Nghiệm - Biên soạn đề bài và đáp án A4 chuẩn in ấn từ PDF hoặc Google Drive."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #8B5CF6; --accent-contrast: #6D28D9;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">02</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">02</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -1044,59 +1049,61 @@
           Biên soạn đề bài và đáp án A4 chuẩn in ấn từ PDF hoặc Google Drive.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               Đề bài A4
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Đáp án & Lời giải
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Agnes AI
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           PDF
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#archive"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="archive-inspect"
        aria-label="Soi Tệp Nén - Duyệt cấu trúc thư mục và trích xuất không cần giải nén."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #0EA5E9; --accent-contrast: #0369A1;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">03</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">03</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -1158,63 +1165,65 @@
           Duyệt cấu trúc thư mục và trích xuất không cần giải nén.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               .ZIP
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               .RAR
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               .7Z
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Trích xuất
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           File nén
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#server-archive"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="server-archive"
        aria-label="Nén Tệp ZIP - Nén tệp tin và thư mục thành định dạng ZIP."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #0EA5E9; --accent-contrast: #0369A1;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">04</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">04</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -1264,51 +1273,53 @@
           Nén tệp tin và thư mục thành định dạng ZIP.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               ZIP
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           File nén
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/universal-converter"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="universal-converter"
        aria-label="File Converter - Chuyển đổi hình ảnh, video, âm thanh và tài liệu đa định dạng."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #6366F1; --accent-contrast: #6366F1;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">05</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">05</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -1360,59 +1371,61 @@
           Chuyển đổi hình ảnh, video, âm thanh và tài liệu đa định dạng.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               Hình ảnh
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Video & Nhạc
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Tài liệu
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Chuyển đổi
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/markdown-docs"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="markdown-docs"
        aria-label="Văn Bản & Tài Liệu - Chuyển đổi Markdown sang HTML, Word (.docx) và in PDF."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #8B5CF6; --accent-contrast: #6D28D9;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">06</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">06</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -1463,59 +1476,61 @@
           Chuyển đổi Markdown sang HTML, Word (.docx) và in PDF.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               Markdown
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               DOCX
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               PDF
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Chuyển đổi
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/qr-multi"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="qr-multi"
        aria-label="QR Studio - Tạo mã QR thanh toán VietQR Napas, Wi-Fi, liên kết và danh bạ."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #10B981; --accent-contrast: #047857;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">07</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">07</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -1567,59 +1582,61 @@
           Tạo mã QR thanh toán VietQR Napas, Wi-Fi, liên kết và danh bạ.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               VietQR
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Wi-Fi & Link
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Tùy biến
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Mã QR
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/qr-scan"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="qr-scan"
        aria-label="Quét Mã QR - Đọc nội dung mã QR từ tệp ảnh hoặc clipboard."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #10B981; --accent-contrast: #047857;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">08</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">08</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -1660,32 +1677,32 @@
           Đọc nội dung mã QR từ tệp ảnh hoặc clipboard.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               Ảnh & Clipboard
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Mã QR
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/studocu-dl"
-       class="tool-card linear-card tier-card tier-ur group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card tier-card tier-ur group relative overflow-hidden p-5 sm:p-6 !rounded-2xl  touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="studocu-dl"
        aria-label="Studocu Downloader - Tải giáo trình & tài liệu Studocu sang PDF rõ nét."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #6366F1; --accent-contrast: #6366F1;">
       
       <div class="tier-inner-frame tier-inner-frame-ur pointer-events-none" aria-hidden="true"></div>
         <div class="tier-side-wings tier-side-wings-ur pointer-events-none" aria-hidden="true"></div>
@@ -1781,13 +1798,12 @@
         <!-- Seamless Soft Holographic Foil Sheen -->
         <div class="tier-holo-foil-sheen pointer-events-none" aria-hidden="true"></div>
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">09</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] pt-2.5 pl-2.5 pr-2 sm:pl-3 sm:pr-2.5">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">09</span>
           <div class="flex items-center gap-1.5 shrink-0">
             <div class="tier-crest-badge shadow-xs shrink-0" title="Prismatic Hologram - Thần thoại">
       <span class="tier-badge-indicator"></span>
@@ -1796,8 +1812,8 @@
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5 ml-1.5 inline-flex items-center justify-center relative shrink-0">
           <div class="tier-icon-halo-ur pointer-events-none" aria-hidden="true">
           <div class="ur-halo-aura"></div>
           <div class="ur-halo-ring"></div>
@@ -1806,7 +1822,7 @@
           <div class="ur-orbit-satellite sat-2"></div>
           <div class="ur-orbit-satellite sat-3"></div>
         </div>
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -1852,55 +1868,57 @@
           Tải giáo trình & tài liệu Studocu sang PDF rõ nét.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               PDF
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Tài liệu học tập
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs tier-copy-row pb-1">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Tiện ích
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/facebook-downloader"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="facebook-downloader"
        aria-label="Facebook Downloader - Tải video Reel, bài viết và ảnh Facebook chất lượng gốc HD, lưu trực tiếp vào Drive."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #1877F2; --accent-contrast: #1D4ED8;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">10</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">10</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -1935,59 +1953,61 @@
           Tải video Reel, bài viết và ảnh Facebook chất lượng gốc HD, lưu trực tiếp vào Drive.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               Video, Reel & Bài viết
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               MP4 & Ảnh HD
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Lưu Drive
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Media
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/instagram-downloader"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="instagram-downloader"
        aria-label="Instagram Downloader - Tải video Reels, bài viết và Story Instagram sang MP4 không nén, lưu trực tiếp vào Drive."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #E1306C; --accent-contrast: #BE185D;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">11</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">11</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -2021,59 +2041,61 @@
           Tải video Reels, bài viết và Story Instagram sang MP4 không nén, lưu trực tiếp vào Drive.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               Reels & Story
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               MP4 Full HD
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Lưu Drive
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Media
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/spotify-downloader"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="spotify-downloader"
        aria-label="Spotify Downloader - Tải bài hát Spotify sang MP3 chất lượng cao, kèm ảnh bìa album và lưu trực tiếp vào Drive."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #1DB954; --accent-contrast: #15803D;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">12</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">12</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -2104,59 +2126,61 @@
           Tải bài hát Spotify sang MP3 chất lượng cao, kèm ảnh bìa album và lưu trực tiếp vào Drive.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               MP3 320kbps
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Ảnh bìa Album
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Lưu Drive
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Media
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/tiktok-downloader"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="tiktok-downloader"
        aria-label="TikTok & Douyin Downloader - Tải video, album ảnh, ảnh bìa và nhạc MP3 TikTok/Douyin không logo, lưu trực tiếp vào Drive."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #EE1D52; --accent-contrast: #EE1D52;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">13</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">13</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             <i data-lucide="video" class="w-5 h-5"></i>
           </div>
         </div>
@@ -2170,59 +2194,61 @@
           Tải video, album ảnh, ảnh bìa và nhạc MP3 TikTok/Douyin không logo, lưu trực tiếp vào Drive.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               Không Logo
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Video, Album & MP3
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Lưu Drive
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Media
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/youtube-downloader"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="youtube-downloader"
        aria-label="YouTube Downloader - Tải video Full HD/4K hoặc trích xuất âm thanh MP3 320kbps siêu tốc, lưu trực tiếp vào Drive."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #FF0000; --accent-contrast: #FF0000;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">14</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">14</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -2257,40 +2283,40 @@
           Tải video Full HD/4K hoặc trích xuất âm thanh MP3 320kbps siêu tốc, lưu trực tiếp vào Drive.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               MP4 1080p
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               MP3 320kbps
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Lưu Drive
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Media
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/scribd"
-       class="tool-card linear-card tier-card tier-ur group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card tier-card tier-ur group relative overflow-hidden p-5 sm:p-6 !rounded-2xl  touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="scribd-archiver"
        aria-label="Scribd Downloader - Tải tài liệu & slide Scribd sang file PDF rõ nét."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #EA580C; --accent-contrast: #C2410C;">
       
       <div class="tier-inner-frame tier-inner-frame-ur pointer-events-none" aria-hidden="true"></div>
         <div class="tier-side-wings tier-side-wings-ur pointer-events-none" aria-hidden="true"></div>
@@ -2386,13 +2412,12 @@
         <!-- Seamless Soft Holographic Foil Sheen -->
         <div class="tier-holo-foil-sheen pointer-events-none" aria-hidden="true"></div>
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">15</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] pt-2.5 pl-2.5 pr-2 sm:pl-3 sm:pr-2.5">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">15</span>
           <div class="flex items-center gap-1.5 shrink-0">
             <div class="tier-crest-badge shadow-xs shrink-0" title="Prismatic Hologram - Thần thoại">
       <span class="tier-badge-indicator"></span>
@@ -2401,8 +2426,8 @@
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5 ml-1.5 inline-flex items-center justify-center relative shrink-0">
           <div class="tier-icon-halo-ur pointer-events-none" aria-hidden="true">
           <div class="ur-halo-aura"></div>
           <div class="ur-halo-ring"></div>
@@ -2411,7 +2436,7 @@
           <div class="ur-orbit-satellite sat-2"></div>
           <div class="ur-orbit-satellite sat-3"></div>
         </div>
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -2454,40 +2479,40 @@
           Tải tài liệu & slide Scribd sang file PDF rõ nét.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               PDF
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Slides
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Drive
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs tier-copy-row pb-1">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Tiện ích
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/slideshare-downloader"
-       class="tool-card linear-card tier-card tier-s group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card tier-card tier-s group relative overflow-hidden p-5 sm:p-6 !rounded-2xl  touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="slideshare-downloader"
        aria-label="SlideShare Downloader - Tải bài thuyết trình và tài liệu SlideShare sang tệp PDF rõ nét, lưu trực tiếp vào Drive."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #0077B5; --accent-contrast: #0369A1;">
       
       <div class="tier-inner-frame tier-inner-frame-s pointer-events-none" aria-hidden="true"></div>
         <div class="tier-amethyst-spotlight pointer-events-none" aria-hidden="true"></div>
@@ -2563,13 +2588,12 @@
           </svg>
         </div>
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">16</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] pt-2.5 pl-2.5 pr-2 sm:pl-3 sm:pr-2.5">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">16</span>
           <div class="flex items-center gap-1.5 shrink-0">
             <div class="tier-crest-badge shadow-xs shrink-0" title="Royal Amethyst - Tử Kim Siêu Việt">
       <span class="tier-badge-indicator"></span>
@@ -2578,12 +2602,12 @@
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5 ml-1.5 inline-flex items-center justify-center relative shrink-0">
           <div class="tier-icon-dual-halo pointer-events-none" aria-hidden="true">
           <div class="halo-pulsing-core"></div>
         </div>
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -2626,40 +2650,40 @@
           Tải bài thuyết trình và tài liệu SlideShare sang tệp PDF rõ nét, lưu trực tiếp vào Drive.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               PDF HD
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Slides
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Lưu Drive
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs tier-copy-row pb-1">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Tiện ích
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/academia-downloader"
-       class="tool-card linear-card tier-card tier-s group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card tier-card tier-s group relative overflow-hidden p-5 sm:p-6 !rounded-2xl  touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="academia-downloader"
        aria-label="Academia Downloader - Tải bài nghiên cứu, luận văn và giáo trình Academia.edu sang PDF, lưu trực tiếp vào Drive."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #4F46E5; --accent-contrast: #3730A3;">
       
       <div class="tier-inner-frame tier-inner-frame-s pointer-events-none" aria-hidden="true"></div>
         <div class="tier-amethyst-spotlight pointer-events-none" aria-hidden="true"></div>
@@ -2735,13 +2759,12 @@
           </svg>
         </div>
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">17</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] pt-2.5 pl-2.5 pr-2 sm:pl-3 sm:pr-2.5">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">17</span>
           <div class="flex items-center gap-1.5 shrink-0">
             <div class="tier-crest-badge shadow-xs shrink-0" title="Royal Amethyst - Tử Kim Siêu Việt">
       <span class="tier-badge-indicator"></span>
@@ -2750,12 +2773,12 @@
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5 ml-1.5 inline-flex items-center justify-center relative shrink-0">
           <div class="tier-icon-dual-halo pointer-events-none" aria-hidden="true">
           <div class="halo-pulsing-core"></div>
         </div>
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -2797,40 +2820,40 @@
           Tải bài nghiên cứu, luận văn và giáo trình Academia.edu sang PDF, lưu trực tiếp vào Drive.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               PDF Gốc
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Luận văn
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Lưu Drive
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs tier-copy-row pb-1">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Tiện ích
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/researchgate-downloader"
-       class="tool-card linear-card tier-card tier-s group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card tier-card tier-s group relative overflow-hidden p-5 sm:p-6 !rounded-2xl  touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="researchgate-downloader"
        aria-label="ResearchGate Downloader - Tải công bố khoa học, bài báo và tài liệu ResearchGate sang PDF, lưu trực tiếp vào Drive."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #0D9488; --accent-contrast: #0F766E;">
       
       <div class="tier-inner-frame tier-inner-frame-s pointer-events-none" aria-hidden="true"></div>
         <div class="tier-amethyst-spotlight pointer-events-none" aria-hidden="true"></div>
@@ -2906,13 +2929,12 @@
           </svg>
         </div>
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">18</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] pt-2.5 pl-2.5 pr-2 sm:pl-3 sm:pr-2.5">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">18</span>
           <div class="flex items-center gap-1.5 shrink-0">
             <div class="tier-crest-badge shadow-xs shrink-0" title="Royal Amethyst - Tử Kim Siêu Việt">
       <span class="tier-badge-indicator"></span>
@@ -2921,12 +2943,12 @@
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5 ml-1.5 inline-flex items-center justify-center relative shrink-0">
           <div class="tier-icon-dual-halo pointer-events-none" aria-hidden="true">
           <div class="halo-pulsing-core"></div>
         </div>
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -2964,59 +2986,61 @@
           Tải công bố khoa học, bài báo và tài liệu ResearchGate sang PDF, lưu trực tiếp vào Drive.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               PDF Khoa học
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               DOI & Full-text
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Lưu Drive
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs tier-copy-row pb-1">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Tiện ích
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/view-split"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="view-split"
        aria-label="ViewSplit - So sánh hình ảnh đa khung nhìn, thanh trượt đè Before/After và soi điểm ảnh Pixel Inspector."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #06B6D4; --accent-contrast: #06B6D4;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">19</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">19</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -3066,59 +3090,61 @@
           So sánh hình ảnh đa khung nhìn, thanh trượt đè Before/After và soi điểm ảnh Pixel Inspector.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               So sánh đa ảnh
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Slider Wipe
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Pixel Inspector
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Nâng cao
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#tool/hash-checksum"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="hash-checksum"
        aria-label="Mã Băm & Base64 - Tính mã băm MD5, SHA-256 và mã hóa, giải mã Base64."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #64748B; --accent-contrast: #334155;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">20</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">20</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -3162,59 +3188,61 @@
           Tính mã băm MD5, SHA-256 và mã hóa, giải mã Base64.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               MD5
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               SHA-256
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Base64
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Nâng cao
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
       </div>
 
     </a><a href="#storage"
-       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card group relative overflow-hidden p-5 sm:p-6 !rounded-2xl bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95 touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="storage"
        aria-label="Bộ Nhớ Lưu Trữ - Kho lưu trữ và truyền tải tập tin an toàn giữa các thiết bị."
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: #6366F1; --accent-contrast: #6366F1;">
       
       
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 pointer-events-none z-20"></div>
+      
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">21</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ">
+          <span class="font-mono text-[11px] tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider shrink-0">21</span>
           <div class="flex items-center gap-1.5 shrink-0">
             
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5  inline-flex items-center justify-center relative shrink-0">
           
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="w-5 h-5 select-none" aria-hidden="true">
       <defs>
@@ -3263,26 +3291,26 @@
           Kho lưu trữ và truyền tải tập tin an toàn giữa các thiết bị.
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]">
               Cloud Drive
             </span>
           
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]">
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]">
               Truyền tệp
             </span>
           
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ">
         <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
           Nâng cao
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033] transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>
@@ -3306,18 +3334,18 @@
 
       <div id="footerContainer" class="w-full">
 
-    <footer class="w-full border-t border-[#D0CEC4] dark:border-[#2B2B2B] px-4 lg:px-8 py-6 mt-auto mt-12 md:mt-16 text-xs font-mono text-[#63625C] dark:text-[#8E8C84] mb-16 md:mb-0">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+    <footer class="w-full border-t border-black/[0.06] dark:border-white/[0.07] px-4 sm:px-6 lg:px-8 xl:px-10 py-6 mt-auto text-xs font-mono text-[#63625C] dark:text-[#8E8C84] mb-20 md:mb-0">
+      <div class="max-w-[1680px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
         <div class="flex items-center gap-2">
           <span class="font-bold text-[#141413] dark:text-[#F2F0EA]">DuyD3vStudio</span>
-          <span>•</span>
+          <span class="opacity-40">•</span>
           <span>Studio của Duy cho mọi người dùng</span>
         </div>
 
-        <div class="flex items-center gap-4 text-[#474642] dark:text-[#B8B5AC] font-medium">
-          <a href="#terms" class="hover:text-[#FF4F00] transition">Điều khoản</a>
-          <span>•</span>
-          <a href="#settings" class="hover:text-[#FF4F00] transition">Cài đặt</a>
+        <div class="flex items-center gap-2 text-[#474642] dark:text-[#B8B5AC] font-medium">
+          <a href="#terms" class="px-2.5 py-1.5 rounded-xl hover:text-[#C43C00] dark:hover:text-[#FF7033] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out">Điều khoản</a>
+          <span class="opacity-40">•</span>
+          <a href="#settings" class="px-2.5 py-1.5 rounded-xl hover:text-[#C43C00] dark:hover:text-[#FF7033] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] active:scale-95 transition-[transform,color,background-color] duration-150 ease-out">Cài đặt</a>
         </div>
       </div>
     </footer>
@@ -3326,37 +3354,37 @@
 
       <div id="bottomNavContainer">
 
-    <nav class="md:hidden fixed bottom-3 left-3 right-3 z-40 max-w-md mx-auto rounded-[4px] p-1 flex items-center justify-around glass-dock safe-bottom">
+    <nav class="md:hidden fixed bottom-3 left-3 right-3 z-40 max-w-md mx-auto rounded-2xl p-1.5 flex items-center justify-around gap-0.5 glass-dock safe-bottom">
       
-    <a href="#" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="relative flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-[2px] flex-1 min-h-[44px] transition-colors duration-150 active:scale-95 touch-manipulation select-none min-w-0 text-[#C43C00] dark:text-[#FF7033] font-bold bg-white dark:bg-[#1B1B1B]">
-      <span class="absolute top-0 inset-x-2 h-[2px] bg-[#FF4F00]"></span>
+    <a href="#" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="relative flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-xl flex-1 min-h-[44px] transition-[transform,color,background-color] duration-150 ease-out active:scale-95 touch-manipulation select-none min-w-0 text-[#C43C00] dark:text-[#FF7033] font-bold bg-black/[0.06] dark:bg-white/[0.10]">
+      <span class="absolute top-1 w-5 h-[2.5px] rounded-full bg-[#FF4F00]"></span>
       <i data-lucide="layout-grid" class="w-5 h-5 shrink-0 stroke-[2.25]"></i>
       <span class="text-[10.5px] font-mono uppercase tracking-tight mt-0.5 truncate max-w-[68px] leading-tight text-center">Trang chủ</span>
     </a>
   
       
-    <a href="#tool/universal-converter" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="relative flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-[2px] flex-1 min-h-[44px] transition-colors duration-150 active:scale-95 touch-manipulation select-none min-w-0 text-[#5E5D57] hover:text-[#141413] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] font-medium">
+    <a href="#tool/universal-converter" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="relative flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-xl flex-1 min-h-[44px] transition-[transform,color,background-color] duration-150 ease-out active:scale-95 touch-manipulation select-none min-w-0 text-[#5E5D57] hover:text-[#141413] hover:bg-black/[0.03] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.05] font-medium">
       
       <i data-lucide="refresh-cw" class="w-5 h-5 shrink-0 stroke-[1.75]"></i>
       <span class="text-[10.5px] font-mono uppercase tracking-tight mt-0.5 truncate max-w-[68px] leading-tight text-center">Converter</span>
     </a>
   
       
-    <a href="#tool/pdf-studio" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="relative flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-[2px] flex-1 min-h-[44px] transition-colors duration-150 active:scale-95 touch-manipulation select-none min-w-0 text-[#5E5D57] hover:text-[#141413] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] font-medium">
+    <a href="#tool/pdf-studio" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="relative flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-xl flex-1 min-h-[44px] transition-[transform,color,background-color] duration-150 ease-out active:scale-95 touch-manipulation select-none min-w-0 text-[#5E5D57] hover:text-[#141413] hover:bg-black/[0.03] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.05] font-medium">
       
       <i data-lucide="file-text" class="w-5 h-5 shrink-0 stroke-[1.75]"></i>
       <span class="text-[10.5px] font-mono uppercase tracking-tight mt-0.5 truncate max-w-[68px] leading-tight text-center">PDF</span>
     </a>
   
       
-    <a href="#archive" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="relative flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-[2px] flex-1 min-h-[44px] transition-colors duration-150 active:scale-95 touch-manipulation select-none min-w-0 text-[#5E5D57] hover:text-[#141413] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] font-medium">
+    <a href="#archive" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="relative flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-xl flex-1 min-h-[44px] transition-[transform,color,background-color] duration-150 ease-out active:scale-95 touch-manipulation select-none min-w-0 text-[#5E5D57] hover:text-[#141413] hover:bg-black/[0.03] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.05] font-medium">
       
       <i data-lucide="archive" class="w-5 h-5 shrink-0 stroke-[1.75]"></i>
       <span class="text-[10.5px] font-mono uppercase tracking-tight mt-0.5 truncate max-w-[68px] leading-tight text-center">File nén</span>
     </a>
   
       
-    <a href="#tool/qr-multi" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="relative flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-[2px] flex-1 min-h-[44px] transition-colors duration-150 active:scale-95 touch-manipulation select-none min-w-0 text-[#5E5D57] hover:text-[#141413] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] font-medium">
+    <a href="#tool/qr-multi" onclick="if(window.navigator?.vibrate)window.navigator.vibrate(8);try{window.__ds_soundEngine?.playToggle();}catch(_){}" class="relative flex flex-col items-center justify-center py-1.5 px-1 sm:px-1.5 rounded-xl flex-1 min-h-[44px] transition-[transform,color,background-color] duration-150 ease-out active:scale-95 touch-manipulation select-none min-w-0 text-[#5E5D57] hover:text-[#141413] hover:bg-black/[0.03] dark:text-[#8E8C84] dark:hover:text-[#F2F0EA] dark:hover:bg-white/[0.05] font-medium">
       
       <i data-lucide="qr-code" class="w-5 h-5 shrink-0 stroke-[1.75]"></i>
       <span class="text-[10.5px] font-mono uppercase tracking-tight mt-0.5 truncate max-w-[68px] leading-tight text-center">Mã QR</span>
@@ -3391,7 +3419,7 @@
   <script src="src/vendor/jszip.min.js" defer></script>
 
   <!-- Main ES Module Bootstrapper -->
-  <script type="module" src="src/app.js?v=25.6"></script>
+  <script type="module" src="src/app.js?v=25.7"></script>
 
   <!-- Startup Fallback Watchdog (Guarantees user is never trapped if network fails) -->
   <script>

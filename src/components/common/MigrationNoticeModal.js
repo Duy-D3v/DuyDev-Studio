@@ -81,8 +81,8 @@ export function checkAndRenderMigrationNotice() {
   container.id = 'migrationNoticeOverlay';
   container.innerHTML = `
     <!-- 1. Top Warning Banner (Initially hidden unless modal is dismissed) -->
-    <div id="migrationNoticeTopBanner" class="hidden sticky top-0 z-50 w-full bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white px-3 sm:px-5 py-2 text-xs font-medium shadow-lg backdrop-blur-md transition-all">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+    <div id="migrationNoticeTopBanner" class="hidden sticky top-0 z-50 w-full bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white px-4 sm:px-6 lg:px-8 xl:px-10 py-2 text-xs font-medium shadow-lg backdrop-blur-md transition-all">
+      <div class="max-w-[1680px] mx-auto flex items-center justify-between gap-3">
         <div class="flex items-center gap-2 min-w-0">
           <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-200 shrink-0"></i>
           <span class="truncate">

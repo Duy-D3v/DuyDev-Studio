@@ -1,20 +1,23 @@
 /**
- * Swiss Industrial Minimalism Design Tokens (3B Light Default & 3B Dark Twin)
- * DuyD3vStudio — Braun / Teenage Engineering Aesthetic
+ * Minimalist Frosted-Glass Design Tokens (Warm Chalk Light & Carbon Dark)
+ * DuyD3vStudio — Restrained Braun Orange Accent & GPU Spring Motion
  */
 
 @import './card-tiers-10.css';
 
 :root {
   color-scheme: light;
-  /* Light Mode Palette - 3B Swiss Industrial Chalk & Braun Orange */
+  /* Light Mode Palette — Warm Chalk & Restrained Braun Orange */
   --canvas: #F2F1EC;
-  --surface-base: #FFFFFF;
-  --surface-elevated: #FAF9F5;
-  --surface-hover: #EBE9E1;
+  --surface-base: rgba(255, 255, 255, 0.86);
+  --surface-elevated: rgba(255, 255, 255, 0.96);
+  --surface-hover: #EAE8E0;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-glass-hover: rgba(255, 255, 255, 0.92);
+  --surface-rim: rgba(255, 255, 255, 0.82);
 
-  --border-subtle: #D0CEC4;
-  --border-hover: #141413;
+  --border-subtle: rgba(20, 20, 19, 0.09);
+  --border-hover: rgba(20, 20, 19, 0.22);
   --border-active: #FF4F00;
 
   --text-primary: #141413;
@@ -24,23 +27,36 @@
   --accent: #FF4F00;
   --accent-ink: #C43C00;
   --accent-light: #FF6B2B;
+  --accent-soft: rgba(255, 79, 0, 0.10);
 
-  --glass-dock: rgba(242, 241, 236, 0.95);
-  --glass-panel: rgba(242, 241, 236, 0.96);
-  --glass-card: #FFFFFF;
-  --dock-shadow: 0 8px 24px rgba(20, 20, 19, 0.08);
+  --glass-dock: rgba(242, 241, 236, 0.82);
+  --glass-panel: rgba(242, 241, 236, 0.82);
+  --glass-card: rgba(255, 255, 255, 0.82);
+  --dock-shadow: 0 10px 28px -6px rgba(20, 20, 19, 0.12), 0 2px 6px rgba(20, 20, 19, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --panel-shadow: 0 4px 20px -8px rgba(20, 20, 19, 0.08), inset 0 -1px 0 rgba(20, 20, 19, 0.05);
+  --card-shadow: 0 2px 10px -4px rgba(20, 20, 19, 0.06), 0 1px 2px rgba(20, 20, 19, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --card-shadow-hover: 0 12px 28px -10px rgba(20, 20, 19, 0.13), 0 4px 10px -4px rgba(20, 20, 19, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-duration: 180ms;
 }
 
 html.dark {
   color-scheme: dark;
-  /* Dark Mode Palette - 3B Swiss Industrial Carbon & Braun Orange */
+  /* Dark Mode Palette — Carbon & Restrained Braun Orange */
   --canvas: #0E0E0E;
-  --surface-base: #141414;
-  --surface-elevated: #1B1B1B;
-  --surface-hover: #222222;
+  --surface-base: rgba(24, 24, 26, 0.82);
+  --surface-elevated: rgba(31, 31, 34, 0.92);
+  --surface-hover: #252528;
+  --surface-glass: rgba(24, 24, 26, 0.68);
+  --surface-glass-hover: rgba(34, 34, 38, 0.88);
+  --surface-rim: rgba(255, 255, 255, 0.09);
 
-  --border-subtle: #2B2B2B;
-  --border-hover: #52524E;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-hover: rgba(255, 255, 255, 0.22);
   --border-active: #FF4F00;
 
   --text-primary: #F2F0EA;
@@ -50,11 +66,15 @@ html.dark {
   --accent: #FF4F00;
   --accent-ink: #FF7033;
   --accent-light: #FF6B2B;
+  --accent-soft: rgba(255, 112, 51, 0.14);
 
-  --glass-dock: rgba(14, 14, 14, 0.95);
-  --glass-panel: rgba(14, 14, 14, 0.96);
-  --glass-card: #141414;
-  --dock-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --glass-dock: rgba(16, 16, 18, 0.80);
+  --glass-panel: rgba(14, 14, 15, 0.80);
+  --glass-card: rgba(24, 24, 26, 0.80);
+  --dock-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --panel-shadow: 0 6px 24px -10px rgba(0, 0, 0, 0.52), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  --card-shadow: 0 4px 16px -6px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --card-shadow-hover: 0 16px 34px -10px rgba(0, 0, 0, 0.60), 0 4px 12px -4px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 /* Form Controls & Native OS Popup Menu Theme Enforcement */
@@ -171,7 +191,7 @@ html.dark body {
   font-weight: 400;
 }
 
-/* Tool Accents: Flat Swiss Industrial Surfaces (Zero Glass Bloat) */
+/* Tool Accents: Clean Frosted Icon Containers (Zero backdrop-filter bloat) */
 .tool-accent-text {
   color: var(--accent-ink, var(--text-secondary));
 }
@@ -180,31 +200,37 @@ html.dark .tool-accent-text {
 }
 
 .tool-accent-box {
-  background: transparent;
+  background: var(--surface-glass);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  box-shadow: none;
-  border-radius: 2px;
+  box-shadow: inset 0 1px 0 var(--surface-rim), 0 2px 6px -2px rgba(20, 20, 19, 0.06);
+  border-radius: 0.75rem;
+  transition: transform var(--spring-duration) var(--spring-ease),
+              border-color 0.18s ease,
+              background-color 0.18s ease;
 }
 html.dark .tool-accent-box {
-  background: transparent;
+  background: var(--surface-glass);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  box-shadow: none;
-  border-radius: 2px;
+  box-shadow: inset 0 1px 0 var(--surface-rim), 0 2px 8px -2px rgba(0, 0, 0, 0.32);
+  border-radius: 0.75rem;
 }
 
 /* Sticky Chrome & Dock Layers (120Hz Dedicated GPU Compositor Layers) */
 .glass-dock {
   background: var(--glass-dock);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
   box-shadow: var(--dock-shadow);
   transform: translateZ(0);
   will-change: transform;
   backface-visibility: hidden;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.22s var(--spring-ease),
+              border-color 0.22s var(--spring-ease),
+              opacity 0.22s var(--spring-ease);
   bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 }
 
@@ -215,19 +241,45 @@ html:not(.dark) .glass-dock {
 
 .glass-panel {
   background: var(--glass-panel);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
   border-bottom: 1px solid var(--border-subtle);
-  box-shadow: none;
+  box-shadow: var(--panel-shadow);
   transform: translateZ(0);
   will-change: transform;
   backface-visibility: hidden;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.22s var(--spring-ease),
+              border-color 0.22s var(--spring-ease),
+              opacity 0.22s var(--spring-ease);
 }
 
 html:not(.dark) .glass-panel {
   border-bottom: 1px solid var(--border-subtle);
-  box-shadow: none;
+  box-shadow: var(--panel-shadow);
+}
+
+/* Smooth Theme-Switch Feedback (Guarded by reduced-motion & sleep governor) */
+html.ds-theme-transitioning body,
+html.ds-theme-transitioning .glass-panel,
+html.ds-theme-transitioning .glass-dock,
+html.ds-theme-transitioning .glass-pill,
+html.ds-theme-transitioning .glass-search,
+html.ds-theme-transitioning .glass-panel-contained,
+html.ds-theme-transitioning .recent-activity-card,
+html.ds-theme-transitioning .linear-card:not(.tier-card) {
+  transition: background-color 0.24s var(--spring-ease),
+              color 0.22s var(--spring-ease),
+              border-color 0.22s var(--spring-ease),
+              opacity 0.2s var(--spring-ease) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.ds-theme-transitioning *,
+  html.ds-theme-transitioning *::before,
+  html.ds-theme-transitioning *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 /* ==============================================================================
@@ -331,90 +383,108 @@ html.dark .task-micro-dock {
 .glass-panel-contained {
   background: var(--surface-base);
   border: 1px solid var(--border-subtle);
-  box-shadow: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+  transition: background-color 0.18s var(--spring-ease), border-color 0.18s var(--spring-ease);
 }
 
 html.dark .glass-panel-contained {
   background: var(--surface-base);
   border: 1px solid var(--border-subtle);
-  box-shadow: none;
+  box-shadow: var(--card-shadow);
 }
 
 .glass-pill {
-  background: var(--surface-base);
+  background: var(--surface-glass);
   border: 1px solid var(--border-subtle);
-  box-shadow: none;
-  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 1px 0 var(--surface-rim), 0 1px 2px rgba(20, 20, 19, 0.04);
+  transition: transform 0.18s var(--spring-ease),
+              opacity 0.18s var(--spring-ease),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              color 0.18s ease;
 }
 
 html.dark .glass-pill {
-  background: var(--surface-base);
+  background: var(--surface-glass);
   border: 1px solid var(--border-subtle);
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 var(--surface-rim), 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 /* Dedicated Grounded Surface for Recent Activity Cards */
 .recent-activity-card {
   background: var(--surface-base);
   border: 1px solid var(--border-subtle);
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+  transition: transform 0.18s var(--spring-ease),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.18s ease;
 }
 
 html.dark .recent-activity-card {
   background: var(--surface-base);
   border: 1px solid var(--border-subtle);
-  box-shadow: none;
+  box-shadow: var(--card-shadow);
 }
 
-/* Swiss Industrial Search Input (Flat Matte Surface) */
+/* Minimalist Frosted Search Input */
 .glass-search {
-  background: var(--surface-base);
+  background: var(--surface-glass);
   border: 1px solid var(--border-subtle);
-  box-shadow: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 1px 0 var(--surface-rim), 0 1px 3px rgba(20, 20, 19, 0.04);
+  transition: background-color 0.18s var(--spring-ease),
+              border-color 0.18s var(--spring-ease),
+              box-shadow 0.18s var(--spring-ease);
 }
 
 html.dark .glass-search {
-  background: var(--surface-base);
+  background: var(--surface-glass);
   border: 1px solid var(--border-subtle);
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 var(--surface-rim), 0 2px 6px rgba(0, 0, 0, 0.24);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .glass-pill:hover {
-    background: var(--surface-elevated);
+    background: var(--surface-glass-hover);
     border-color: var(--border-hover);
   }
 
   html.dark .glass-pill:hover {
+    background: var(--surface-glass-hover);
+    border-color: var(--border-hover);
+  }
+
+  .recent-activity-card:hover {
     background: var(--surface-elevated);
     border-color: var(--border-hover);
-    box-shadow: none;
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-1px) translateZ(0);
   }
 
   html.dark .recent-activity-card:hover {
     background: var(--surface-elevated);
     border-color: var(--border-hover);
-    box-shadow: none;
+    box-shadow: var(--card-shadow-hover);
   }
 
   .glass-search:hover {
-    background: var(--surface-base);
+    background: var(--surface-glass-hover);
     border-color: var(--border-hover);
-    box-shadow: none;
   }
 
   html.dark .glass-search:hover {
-    background: var(--surface-elevated);
+    background: var(--surface-glass-hover);
     border-color: var(--border-hover);
-    box-shadow: none;
   }
 }
 
 .glass-search:focus {
   border-color: var(--accent) !important;
-  box-shadow: 0 0 0 1px var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 0 var(--surface-rim) !important;
 }
 
 /* Touch Friendly Targets */
@@ -554,66 +624,52 @@ html.dark body::before {
 }
 
 /* ==============================================================================
-   Swiss Industrial Card Surface & Collapsed 1px Matrix Grid
+   Cohesive Rounded Frosted-Glass Card Surface (Zero repeating backdrop-filter)
+   Harmonizes cleanly alongside RPG Tier cards (card-tiers-10.css)
    ============================================================================== */
 .linear-card {
   position: relative;
+  border-radius: var(--radius-card);
   background: var(--surface-base);
   border: 1px solid var(--border-subtle);
-  box-shadow: none;
-  transition: transform 0.15s ease-out,
-              opacity 0.15s ease,
-              background-color 0.15s ease,
-              border-color 0.15s ease;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.22s var(--spring-ease),
+              opacity 0.18s var(--spring-ease),
+              background-color 0.18s ease,
+              border-color 0.18s ease;
 }
 
 html.dark .linear-card {
   background: var(--surface-base);
   border: 1px solid var(--border-subtle);
-  box-shadow: none;
-}
-
-.swiss-matrix-grid {
-  border-top: 1px solid var(--border-subtle);
-  border-left: 1px solid var(--border-subtle);
-}
-
-.swiss-matrix-grid > .tool-card {
-  border-top: 0;
-  border-left: 0;
-  border-right: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
-  box-shadow: none;
+  box-shadow: var(--card-shadow);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .linear-card:hover {
+  .linear-card:not(.tier-card):hover {
     background: var(--surface-elevated);
     border-color: var(--border-hover);
-    box-shadow: none;
-    transform: none;
+    box-shadow: var(--card-shadow-hover);
+    transform: translateY(-2px) translateZ(0);
   }
 
-  html.dark .linear-card:hover {
+  html.dark .linear-card:not(.tier-card):hover {
     background: var(--surface-elevated);
     border-color: var(--border-hover);
-    box-shadow: none;
-    transform: none;
+    box-shadow: var(--card-shadow-hover);
   }
 
-  .swiss-matrix-grid > .tool-card:hover {
-    border-top: 0;
-    border-left: 0;
-    border-right-color: var(--border-subtle);
-    border-bottom-color: var(--border-subtle);
-  }
-
-  .tool-card:hover .tool-accent-box {
+  .tool-card:not(.tier-card):hover .tool-accent-box {
     border-color: var(--border-hover);
+    transform: scale(1.03) translateZ(0);
   }
 }
 
-/* Themed Browser Text Selection */
+/* Themed Browser Focus Rings & Text Selection */
+:focus-visible {
+  outline-color: var(--accent);
+}
+
 ::selection {
   background: rgba(255, 79, 0, 0.22);
   color: var(--text-primary);
@@ -831,7 +887,7 @@ html.dark .linear-card {
 
 /* ==============================================================================
    120Hz Fluidity: Tactile Spring Micro-Physics on Touch & Click
-   Apple / Linear grade tactile feedback on Android touch and mouse press
+   GPU-only transform/opacity spring curve (0.22, 1, 0.36, 1)
    ============================================================================== */
 button:not(:disabled):active,
 .btn:not(:disabled):active,
@@ -839,9 +895,62 @@ button:not(:disabled):active,
 .btn-hero-paste:not(:disabled):active,
 .btn-converter-cat:active,
 .tool-card:active,
-.stitch-tab:active {
+.stitch-tab:active,
+.filter-pill:active {
   transform: scale(0.975) translateZ(0);
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.filter-pill,
+.stitch-tab {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              color 0.18s ease;
+}
+
+/* Modal Open / Close GPU Spring Transitions */
+@keyframes dsModalSpringIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes dsModalSpringOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.975);
+  }
+}
+
+.animate-modal-in {
+  animation: dsModalSpringIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-modal-out {
+  animation: dsModalSpringOut 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-in,
+  .animate-modal-out,
+  .animate-slideUp,
+  .animate-slideDown,
+  .animate-tab-slide-right,
+  .animate-tab-slide-left,
+  .animate-fade-in {
+    animation: none !important;
+  }
 }
 
 /* ==============================================================================
@@ -866,17 +975,17 @@ html.dark .converter-result-completed-glow,
    User Profile & Avatar Dialog Animations
    ============================================================================== */
 .animate-fade-in {
-  animation: dsProfileFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: dsProfileFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes dsProfileFadeIn {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: translate3d(0, 6px, 0) scale(0.965);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 

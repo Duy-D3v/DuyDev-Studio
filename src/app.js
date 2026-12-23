@@ -537,7 +537,7 @@ class App {
       this.appRoot.innerHTML = `
         <div class="min-h-screen flex flex-col antialiased selection:bg-[#FF4F00]/20 selection:text-[#141413] dark:selection:bg-[#FF4F00]/35 dark:selection:text-white w-full max-w-full overflow-x-clip">
           <div id="headerContainer" class="w-full"></div>
-          <main id="mainContent" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 lg:px-8 pt-4 pb-36 sm:pt-8 sm:pb-20 lg:pb-24 min-w-0 overflow-x-clip"></main>
+          <main id="mainContent" class="flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 pb-36 sm:pt-6 lg:pt-8 sm:pb-20 lg:pb-24 min-w-0 overflow-x-clip"></main>
           <div id="footerContainer" class="w-full"></div>
           <div id="bottomNavContainer"></div>
           <div id="globalPreviewContainer"></div>
