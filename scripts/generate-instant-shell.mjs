@@ -50,7 +50,7 @@ async function main() {
 ${headerHtml}
       </div>
 
-      <main id="mainContent" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 lg:px-8 pt-4 pb-36 sm:pt-8 sm:pb-20 lg:pb-24 min-w-0 overflow-x-clip">
+      <main id="mainContent" class="flex-1 max-w-[1680px] w-full mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 pb-36 sm:pt-6 lg:pt-8 sm:pb-20 lg:pb-24 min-w-0 overflow-x-clip">
 ${dashboardHtml}
       </main>
 

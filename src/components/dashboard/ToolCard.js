@@ -67,32 +67,58 @@ export function renderToolCard(tool, index = null) {
   const tierIconHaloHtml = tierConfig ? renderTierIconHalo(tierConfig.code) : '';
   const indexLabel = String(typeof index === 'number' ? index + 1 : (tool.order || 1)).padStart(2, '0');
   const isFeatured = tool.id === 'studocu-dl';
+  const isExTier = tierConfig?.code === 'EX';
+
+  // Harmonized translucent glass surface for standard cards; Tier cards inherit RPG frame backgrounds cleanly
+  const surfaceClasses = tierConfig
+    ? ''
+    : 'bg-white/80 dark:bg-[#141414]/80 hover:bg-white/95 dark:hover:bg-[#1A1A1A]/95';
+
+  // Keep index badges, crests, icons & bottom row clear of RPG corner armor plates (48px–56px) and top/bottom keystones
+  const topRowClearance = tierConfig ? 'pt-2.5 pl-2.5 pr-2 sm:pl-3 sm:pr-2.5' : '';
+  const iconAnchorOffset = tierConfig ? 'ml-1.5' : '';
+  const bottomRowClearance = tierConfig ? 'tier-copy-row pb-1' : '';
+
+  const indexTextClass = isExTier
+    ? 'text-cyan-200/90'
+    : 'text-[#63625C] dark:text-[#8E8C84]';
+  const descTextClass = isExTier
+    ? 'text-slate-200/90'
+    : 'text-[#5E5D57] dark:text-[#9E9C94]';
+  const categoryTextClass = isExTier
+    ? 'text-cyan-200/90'
+    : 'text-[#63625C] dark:text-[#8E8C84]';
+  const ctaTextClass = isExTier
+    ? 'text-cyan-200 group-hover:text-white'
+    : 'text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF7033]';
 
   return `
     <a href="${tool.route}"
-       class="tool-card linear-card${tierCardClass} group relative overflow-hidden p-5 sm:p-6 !rounded-none bg-white dark:bg-[#141414] hover:bg-[#FAF9F5] dark:hover:bg-[#1A1A1A] touch-manipulation active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[216px]"
+       class="tool-card linear-card${tierCardClass} group relative overflow-hidden p-5 sm:p-6 !rounded-2xl ${surfaceClasses} touch-manipulation hover:-translate-y-0.5 active:scale-[0.985] transition-transform duration-150 ease-out cursor-pointer flex flex-col justify-between select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF4F00] no-underline min-h-[224px]"
        data-tool-id="${tool.id}"
        aria-label="${tool.title} - ${tool.description}"
-       style="--accent: #FF4F00; --accent-contrast: #C43C00;">
+       style="--accent: ${accent}; --accent-contrast: ${contrastColor};">
       
       ${tierOrnamentsHtml}
 
-      <!-- 3B Swiss Industrial 3px Braun Orange Top Bar -->
-      <div class="swiss-top-accent absolute top-0 inset-x-0 h-[3px] bg-[#FF4F00] ${isFeatured ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'} transition-opacity duration-150 pointer-events-none z-20"></div>
+      ${!tierConfig ? `
+        <!-- Subtle Braun Orange hover rim for standard glass cards -->
+        <div class="tool-hover-accent absolute top-0 inset-x-4 h-[2px] rounded-b-full bg-[#FF4F00] ${isFeatured ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'} transition-opacity duration-150 pointer-events-none z-20"></div>
+      ` : ''}
 
       <div class="relative z-10">
-        <!-- Row 1: Swiss Monospace Index & Optional Tier Crest -->
-        <div class="flex items-start justify-between gap-2 min-h-[20px]">
-          <span class="font-mono text-xs tabular-nums text-[#63625C] dark:text-[#8E8C84] tracking-wider">${indexLabel}</span>
+        <!-- Row 1: Monospace Index & Optional Tier Crest (inset clear of corner armor plates) -->
+        <div class="flex items-center justify-between gap-2 min-h-[22px] ${topRowClearance}">
+          <span class="font-mono text-[11px] tabular-nums ${indexTextClass} tracking-wider shrink-0">${indexLabel}</span>
           <div class="flex items-center gap-1.5 shrink-0">
             ${tierBadgeHtml}
           </div>
         </div>
 
-        <!-- Row 2: Flat Industrial Icon Anchor -->
-        <div class="mt-4 mb-3.5 inline-flex items-center justify-center relative shrink-0">
+        <!-- Row 2: Translucent Icon Anchor -->
+        <div class="mt-3.5 mb-3.5 ${iconAnchorOffset} inline-flex items-center justify-center relative shrink-0">
           ${tierIconHaloHtml}
-          <div class="w-10 h-10 rounded-[2px] flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] transition-colors shrink-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center tool-accent-box text-[#141413] dark:text-[#F2F0EA] group-hover:text-[#FF4F00] dark:group-hover:text-[#FF7033] transition-colors shrink-0">
             ${renderToolIcon(tool.id, tool.icon, 'w-5 h-5')}
           </div>
         </div>
@@ -106,17 +132,21 @@ export function renderToolCard(tool, index = null) {
             ${tierSubtitle.text}
           </p>
         ` : ''}
-        <p class="text-[12.5px] text-[#5E5D57] dark:text-[#9E9C94] mt-1 leading-[1.45] line-clamp-2 min-h-[2.25rem]">
+        <p class="text-[12.5px] ${descTextClass} mt-1 leading-[1.45] line-clamp-2 min-h-[2.25rem]">
           ${tool.description}
         </p>
 
-        <!-- Row 4: Flat Monospace Spec Tags -->
+        <!-- Row 4: Cohesive Rounded Monospace Spec Tags -->
         <div class="flex flex-wrap gap-1.5 mt-3 min-h-[22px]">
           ${tool.specs && tool.specs.length > 0 ? tool.specs.map((spec, idx) => `
-            <span class="px-1.5 py-0.5 rounded-[2px] text-[11px] font-mono font-medium tracking-tight tabular-nums border ${
-              idx === 0 
-                ? 'bg-[#F2F1EC] dark:bg-[#1B1B1B] text-[#141413] dark:text-[#F2F0EA] border-[#D0CEC4] dark:border-[#3A3A36]' 
-                : 'bg-transparent text-[#63625C] dark:text-[#8E8C84] border-[#D0CEC4]/80 dark:border-[#2B2B2B]'
+            <span class="px-2 py-0.5 rounded-lg text-[11px] font-mono font-medium tracking-tight tabular-nums border ${
+              isExTier
+                ? (idx === 0
+                    ? 'bg-cyan-400/15 text-cyan-100 border-cyan-300/35'
+                    : 'bg-white/[0.06] text-slate-200 border-white/[0.15]')
+                : (idx === 0
+                    ? 'bg-black/[0.04] dark:bg-white/[0.07] text-[#141413] dark:text-[#F2F0EA] border-black/[0.08] dark:border-white/[0.12]'
+                    : 'bg-transparent text-[#63625C] dark:text-[#8E8C84] border-black/[0.06] dark:border-white/[0.08]')
             }">
               ${spec}
             </span>
@@ -124,12 +154,12 @@ export function renderToolCard(tool, index = null) {
         </div>
       </div>
 
-      <!-- Row 5: Bottom Metadata & Industrial Arrow -->
-      <div class="relative z-10 mt-5 flex items-center justify-between text-xs">
-        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#63625C] dark:text-[#8E8C84]">
+      <!-- Row 5: Bottom Metadata & Arrow CTA -->
+      <div class="relative z-10 mt-5 flex items-center justify-between text-xs ${bottomRowClearance}">
+        <span class="font-mono text-[11px] uppercase tracking-[0.08em] ${categoryTextClass}">
           ${categoryLabel}
         </span>
-        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium text-[#63625C] group-hover:text-[#FF4F00] dark:text-[#8E8C84] dark:group-hover:text-[#FF4F00] transition-colors">
+        <div class="tier-cta-btn flex items-center gap-1 text-xs font-mono font-medium ${ctaTextClass} transition-colors">
           <span class="sr-only">Mở</span>
           <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-150 group-hover:translate-x-1"></i>
         </div>

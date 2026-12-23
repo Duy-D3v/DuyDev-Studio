@@ -705,5 +705,285 @@ describe('SoundEngine (Apple/Linear-Grade Procedural Web Audio Sound System)', (
     expect(html).not.toContain('Admin Sound Control');
     expect(html).not.toContain('Khuếch đại & tuỳ biến sâu Web Audio');
   });
+
+  it('24. First-gesture AudioContext unlock queues suspended cue and flushes after async resume (drops stale >250ms)', async () => {
+    delete (global as any).window.__ds_soundEngine;
+    vi.resetModules();
+    const winListeners = new Map<string, Array<{ fn: any; opts: any }>>();
+    (global as any).window.addEventListener = vi.fn((type: string, fn: any, opts?: any) => {
+      if (!winListeners.has(type)) winListeners.set(type, []);
+      winListeners.get(type)!.push({ fn, opts });
+    });
+
+    const { soundEngine } = await import('../../../src/utilities/soundEngine.js');
+    soundEngine.ctx = mockContext as any;
+    soundEngine.masterFilter = mockContext.createBiquadFilter() as any;
+    soundEngine.masterGain = mockContext.createGain() as any;
+    soundEngine.enabled = true;
+    soundEngine.unlocked = false;
+    (soundEngine as any)._lastToggleTime = 0;
+    (soundEngine as any)._pendingCue = null;
+    (soundEngine as any)._resumePromise = null;
+
+    // Confirm pointerdown is bound for earliest gesture unlock
+    expect(winListeners.has('pointerdown')).toBe(true);
+
+    // 1. Fresh cue while suspended -> queues instead of dropping on frozen currentTime
+    let resolveResume!: () => void;
+    mockContext.state = 'suspended';
+    mockContext.resume = vi.fn(() => new Promise<void>((res) => {
+      resolveResume = () => {
+        mockContext.state = 'running';
+        res();
+      };
+    }));
+    mockContext.createOscillator.mockClear();
+
+    soundEngine.playToggle();
+    expect(mockContext.resume).toHaveBeenCalledTimes(1);
+    expect(mockContext.createOscillator).not.toHaveBeenCalled();
+
+    resolveResume();
+    await (soundEngine as any)._resumePromise;
+
+    expect(soundEngine.unlocked).toBe(true);
+    expect(mockContext.createOscillator).toHaveBeenCalledTimes(1);
+    expect(soundEngine.getAudioDiagnostics().lastCue).toBe('toggle');
+
+    // 2. Stale cue (>250ms TTL) -> dropped on late resume so sounds never play late
+    mockContext.state = 'suspended';
+    mockContext.resume = vi.fn(() => new Promise<void>((res) => {
+      resolveResume = () => {
+        mockContext.state = 'running';
+        res();
+      };
+    }));
+    mockContext.createOscillator.mockClear();
+
+    soundEngine.playNotification();
+    expect(mockContext.createOscillator).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(300);
+    resolveResume();
+    await (soundEngine as any)._resumePromise;
+
+    expect(mockContext.createOscillator).not.toHaveBeenCalled();
+  });
+
+  it('25. Storage & Event Sync: setMuted updates masterGain, emits ds:sound-change + ds:sound-state-change, and syncs cross-tab storage', async () => {
+    delete (global as any).window.__ds_soundEngine;
+    vi.resetModules();
+    const winListeners = new Map<string, Array<any>>();
+    (global as any).window.addEventListener = vi.fn((type: string, fn: any) => {
+      if (!winListeners.has(type)) winListeners.set(type, []);
+      winListeners.get(type)!.push(fn);
+    });
+    const dispatched: Array<{ type: string; detail?: any }> = [];
+    (global as any).window.dispatchEvent = vi.fn((evt: any) => {
+      dispatched.push({ type: evt.type, detail: evt.detail });
+      return true;
+    });
+
+    const { soundEngine } = await import('../../../src/utilities/soundEngine.js');
+    soundEngine.ctx = mockContext as any;
+    soundEngine.masterGain = mockContext.createGain() as any;
+    soundEngine.setVolume(1.0);
+    dispatched.length = 0;
+
+    // Mute -> gain drops immediately to 0.0001 and both events fire
+    soundEngine.setMuted(true);
+    expect(soundEngine.isMuted()).toBe(true);
+    expect(mockLocalStorage['ds_sound_enabled']).toBe('false');
+    expect(soundEngine.masterGain?.gain.setValueAtTime).toHaveBeenCalledWith(0.0001, 0);
+    expect(dispatched).toContainEqual({ type: 'ds:sound-state-change', detail: { enabled: false } });
+    expect(dispatched).toContainEqual({ type: 'ds:sound-change', detail: { enabled: false, muted: true } });
+
+    // setEnabled(true) -> gain restores immediately to 0.6
+    dispatched.length = 0;
+    soundEngine.setEnabled(true);
+    expect(soundEngine.isEnabled()).toBe(true);
+    expect(mockLocalStorage['ds_sound_enabled']).toBe('true');
+    expect(soundEngine.masterGain?.gain.setValueAtTime).toHaveBeenCalledWith(0.6, 0);
+    expect(dispatched).toContainEqual({ type: 'ds:sound-change', detail: { enabled: true, muted: false } });
+
+    // toggle() alias flips state
+    expect(soundEngine.toggle()).toBe(false);
+    expect(soundEngine.isEnabled()).toBe(false);
+
+    // Cross-tab storage event re-enables sound
+    dispatched.length = 0;
+    mockLocalStorage['ds_sound_enabled'] = 'true';
+    const storageHandlers = winListeners.get('storage') || [];
+    storageHandlers.forEach((h) => h({ key: 'ds_sound_enabled', newValue: 'true' }));
+    expect(soundEngine.isEnabled()).toBe(true);
+    expect(dispatched).toContainEqual({ type: 'ds:sound-state-change', detail: { enabled: true } });
+    expect(dispatched).toContainEqual({ type: 'ds:sound-change', detail: { enabled: true, muted: false } });
+  });
+
+  it('26. Global UI SFX delegation fires once (no double-fire with explicit cues), routes tab ticks, skips dedicated buttons, and stays silent when muted', async () => {
+    delete (global as any).window.__ds_soundEngine;
+    vi.resetModules();
+    const docListeners = new Map<string, Array<any>>();
+    const winListeners = new Map<string, Array<any>>();
+    (global as any).document.addEventListener = vi.fn((type: string, fn: any) => {
+      if (!docListeners.has(type)) docListeners.set(type, []);
+      docListeners.get(type)!.push(fn);
+    });
+    (global as any).window.addEventListener = vi.fn((type: string, fn: any) => {
+      if (!winListeners.has(type)) winListeners.set(type, []);
+      winListeners.get(type)!.push(fn);
+    });
+
+    const { soundEngine } = await import('../../../src/utilities/soundEngine.js');
+    soundEngine.ctx = mockContext as any;
+    soundEngine.masterGain = mockContext.createGain() as any;
+    soundEngine.enabled = true;
+    soundEngine.unlocked = true;
+    (soundEngine as any)._hasUserInteracted = true;
+    (soundEngine as any)._lastExplicitCueTime = 0;
+    (soundEngine as any)._lastUiClickTime = 0;
+    (soundEngine as any)._lastTabTickTime = 0;
+    (soundEngine as any)._lastThemeCueTime = 0;
+    (soundEngine as any)._lastToggleTime = 0;
+
+    const clickHandlers = docListeners.get('click') || [];
+    const themeHandlers = winListeners.get('ds-theme-change') || [];
+    expect(clickHandlers.length).toBeGreaterThan(0);
+
+    const makeTarget = (matched: Record<string, any>) => ({
+      closest: (selector: string) => {
+        for (const [key, val] of Object.entries(matched)) {
+          if (selector.includes(key)) return val;
+        }
+        return null;
+      }
+    });
+
+    // 1. Generic button click -> playClick (1 osc)
+    mockContext.createOscillator.mockClear();
+    const genericBtn = makeTarget({ button: { disabled: false, getAttribute: () => null } });
+    clickHandlers.forEach((h) => h({ button: 0, target: genericBtn }));
+    expect(mockContext.createOscillator).toHaveBeenCalledTimes(1);
+    expect(soundEngine.getAudioDiagnostics().lastCue).toBe('click');
+
+    // 2. .filter-pill tab click after cooldown -> playTabTick (1 osc)
+    vi.advanceTimersByTime(100);
+    mockContext.createOscillator.mockClear();
+    const pillBtn = makeTarget({ '.filter-pill': { disabled: false, getAttribute: () => null } });
+    clickHandlers.forEach((h) => h({ button: 0, target: pillBtn }));
+    expect(mockContext.createOscillator).toHaveBeenCalledTimes(1);
+    expect(soundEngine.getAudioDiagnostics().lastCue).toBe('tabTick');
+
+    // 3. Explicit playCardClick + bubbled click on .tool-card -> NO double-fire!
+    vi.advanceTimersByTime(100);
+    mockContext.createOscillator.mockClear();
+    soundEngine.playCardClick('studocu-dl'); // 5 oscillators
+    const cardTarget = makeTarget({ '.tool-card': { disabled: false, getAttribute: () => 'studocu-dl' } });
+    clickHandlers.forEach((h) => h({ button: 0, target: cardTarget }));
+    expect(mockContext.createOscillator).toHaveBeenCalledTimes(5);
+
+    // 4. Dedicated controls (#btnSoundToggle, #btnThemeToggle) are skipped
+    vi.advanceTimersByTime(100);
+    mockContext.createOscillator.mockClear();
+    const soundToggleTarget = makeTarget({ '#btnSoundToggle': {}, button: {} });
+    const themeToggleTarget = makeTarget({ '#btnThemeToggle': {}, button: {} });
+    clickHandlers.forEach((h) => h({ button: 0, target: soundToggleTarget }));
+    clickHandlers.forEach((h) => h({ button: 0, target: themeToggleTarget }));
+    expect(mockContext.createOscillator).not.toHaveBeenCalled();
+
+    // 5. ds-theme-change fallback does NOT double-fire after explicit playThemeSwitch
+    vi.advanceTimersByTime(250);
+    const darkSpy = vi.spyOn(soundEngine, 'playThemeToDark');
+    const lightSpy = vi.spyOn(soundEngine, 'playThemeToLight');
+    soundEngine.playThemeSwitch(true);
+    themeHandlers.forEach((h) => h({ detail: { isDark: true, theme: 'dark' } }));
+    expect(darkSpy).toHaveBeenCalledTimes(1);
+
+    // After theme cooldown, standalone ds-theme-change triggers dawn chime
+    vi.advanceTimersByTime(250);
+    themeHandlers.forEach((h) => h({ detail: { isDark: false, theme: 'light' } }));
+    expect(lightSpy).toHaveBeenCalledTimes(1);
+
+    // 6. Muted state produces zero audio nodes for clicks/tabs
+    vi.advanceTimersByTime(100);
+    soundEngine.setMuted(true);
+    mockContext.createOscillator.mockClear();
+    clickHandlers.forEach((h) => h({ button: 0, target: genericBtn }));
+    clickHandlers.forEach((h) => h({ button: 0, target: pillBtn }));
+    expect(mockContext.createOscillator).not.toHaveBeenCalled();
+  });
+
+  it('27. Event-driven modal open/close swooshes via MutationObserver and KI-FIX-023 background disconnect', async () => {
+    delete (global as any).window.__ds_soundEngine;
+    vi.resetModules();
+    const observers: Array<{ cb: MutationCallback; observe: any; disconnect: any }> = [];
+    class MockMutationObserver {
+      cb: MutationCallback;
+      observe = vi.fn();
+      disconnect = vi.fn();
+      constructor(cb: MutationCallback) {
+        this.cb = cb;
+        observers.push(this);
+      }
+    }
+    const winListeners = new Map<string, Array<any>>();
+    (global as any).MutationObserver = MockMutationObserver;
+    (global as any).window.addEventListener = vi.fn((type: string, fn: any) => {
+      if (!winListeners.has(type)) winListeners.set(type, []);
+      winListeners.get(type)!.push(fn);
+    });
+    (global as any).document.body.querySelectorAll = vi.fn(() => []);
+
+    const { soundEngine } = await import('../../../src/utilities/soundEngine.js');
+    soundEngine.ctx = mockContext as any;
+    soundEngine.masterGain = mockContext.createGain() as any;
+    soundEngine.enabled = true;
+    mockContext.state = 'running';
+    (soundEngine as any)._lastModalOpenTime = 0;
+    (soundEngine as any)._lastModalCloseTime = 0;
+
+    expect(observers.length).toBe(1);
+    const activeObserver = observers[0];
+    expect(activeObserver.observe).toHaveBeenCalled();
+
+    let isHiddenClass = false;
+    const modalEl: any = {
+      nodeType: 1,
+      tagName: 'DIV',
+      isConnected: true,
+      hidden: false,
+      parentElement: null,
+      matches: (sel: string) => sel.includes('[role="dialog"]'),
+      getAttribute: () => null,
+      classList: { contains: (cls: string) => cls === 'hidden' && isHiddenClass },
+      querySelectorAll: () => []
+    };
+
+    // Modal inserted & visible -> playModalOpen
+    mockContext.createOscillator.mockClear();
+    activeObserver.cb([{ type: 'childList', addedNodes: [modalEl], removedNodes: [] } as any], activeObserver as any);
+    expect(mockContext.createOscillator).toHaveBeenCalledTimes(1);
+    expect(soundEngine.getAudioDiagnostics().lastCue).toBe('modalOpen');
+
+    // Modal hidden via class mutation -> playModalClose
+    vi.advanceTimersByTime(150);
+    isHiddenClass = true;
+    mockContext.createOscillator.mockClear();
+    activeObserver.cb([{ type: 'attributes', target: modalEl } as any], activeObserver as any);
+    expect(mockContext.createOscillator).toHaveBeenCalledTimes(1);
+    expect(soundEngine.getAudioDiagnostics().lastCue).toBe('modalClose');
+
+    // KI-FIX-023: native app paused disconnects observer and suspends AudioContext
+    (winListeners.get('ds:native-app-paused') || []).forEach((h) => h());
+    expect(activeObserver.disconnect).toHaveBeenCalledTimes(1);
+    expect(mockContext.suspend).toHaveBeenCalled();
+
+    // Resumed reconnects observer
+    (winListeners.get('ds:native-app-resumed') || []).forEach((h) => h());
+    expect(observers.length).toBe(2);
+    expect(observers[1].observe).toHaveBeenCalled();
+
+    delete (global as any).MutationObserver;
+  });
 });
 

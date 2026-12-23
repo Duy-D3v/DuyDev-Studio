@@ -21,6 +21,15 @@ const STORAGE_KEY_VOLUME = 'ds_sound_volume';
 const STORAGE_KEY_CUE_GAINS = 'ds_sound_cue_gains';
 const IDLE_SUSPEND_DELAY_MS = 30000; // 30s generous idle on desktop
 const BASE_MASTER_GAIN = 0.60; // Clean, audible base gain staging
+const PENDING_CUE_TTL_MS = 250; // Short TTL so stale cues never play late after async resume
+const GLOBAL_COOLDOWN_MS = 80; // Double-fire guard between explicit cues and global delegation
+const THEME_COOLDOWN_MS = 200; // Double-fire guard between playThemeSwitch and ds-theme-change
+const MODAL_COOLDOWN_MS = 120; // Double-fire guard for modal open/close swooshes
+
+const MODAL_SELECTOR = '[role="dialog"], [aria-modal="true"], dialog, [id$="ModalOverlay"], [id$="ModalContainer"], #shareTargetPanel, #fileViewerOverlay, #slideConfirmModal';
+const SKIP_CLICK_SELECTOR = '#btnSoundToggle, #btnThemeToggle, #btnServerSoundToggle, #btnServerThemeToggle, #btnAdminSoundToggleMute, .btn-admin-test-sound, .btn-test-sound, [data-sound-ignore]';
+const TAB_SELECTOR = '.filter-pill, [role="tab"], .stitch-tab';
+const CLICK_SELECTOR = 'button, a[href], [role="button"], summary, [data-interactive]';
 
 class SoundEngine {
   constructor() {
@@ -58,8 +67,27 @@ class SoundEngine {
     /** @type {Record<string, GainNode>} */
     this.cueGainNodes = {};
 
-    /** Anti-double-trigger timestamp tracker for acoustic toggle/click cooldown */
+    /** Anti-double-trigger timestamp trackers for acoustic cooldown */
     this._lastToggleTime = 0;
+    this._lastExplicitCueTime = 0;
+    this._lastUiClickTime = 0;
+    this._lastTabTickTime = 0;
+    this._lastThemeCueTime = 0;
+    this._lastModalOpenTime = 0;
+    this._lastModalCloseTime = 0;
+
+    /** Pending cue queue for suspended AudioContext first-gesture unlock */
+    this._pendingCue = null;
+    this._resumePromise = null;
+    this._silentPrimed = false;
+    this._hasUserInteracted = false;
+    this._bootTime = Date.now();
+    this._globalUiBound = false;
+    this._modalObserver = null;
+    this._openModals = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+    this._lastCueName = null;
+    this._cueCount = 0;
+    this._isBackgrounded = false;
 
     if (typeof window !== 'undefined' && window.localStorage) {
       const storedMute = window.localStorage.getItem(STORAGE_KEY);
@@ -84,6 +112,7 @@ class SoundEngine {
     if (typeof window !== 'undefined') {
       window.__ds_soundEngine = this;
       this._bindLifecycleGovernance();
+      this._bindGlobalUiSfx();
     }
   }
 
@@ -108,34 +137,56 @@ class SoundEngine {
   _bindLifecycleGovernance() {
     if (typeof window === 'undefined') return;
 
-    // 1. Bulletproof Mobile Gesture Unlock: listen to common user interaction events
-    const gestureEvents = ['click', 'touchstart', 'touchend', 'pointerup', 'keydown'];
+    // 1. Bulletproof Gesture Unlock: include pointerdown so the very first click/tap unlocks ASAP
+    const gestureEvents = ['pointerdown', 'click', 'touchstart', 'touchend', 'pointerup', 'keydown'];
     const unlockHandler = () => {
-      this.unlockAudioContext();
+      this._hasUserInteracted = true;
+      if (this.enabled && !this._isHidden()) {
+        this.unlockAudioContext();
+      }
     };
 
     gestureEvents.forEach((evt) => {
       window.addEventListener(evt, unlockHandler, { passive: true, capture: true });
     });
 
-    // 2. KI-FIX-023 Page Visibility & Native App Lifecycle Governor
+    // 2. Cross-tab localStorage synchronization
+    window.addEventListener('storage', (e) => {
+      if (!e || e.key === STORAGE_KEY || e.key === null) {
+        this._syncEnabledFromStorage();
+      }
+      if (!e || e.key === STORAGE_KEY_VOLUME || e.key === null) {
+        this._syncVolumeFromStorage();
+      }
+      if (!e || e.key === STORAGE_KEY_CUE_GAINS || e.key === null) {
+        this._syncCueGainsFromStorage();
+      }
+    });
+
+    // 3. KI-FIX-023 Page Visibility & Native App Lifecycle Governor
     const suspendHandler = () => {
+      this._isBackgrounded = true;
+      this._stopModalObserver();
       this.suspendNow();
     };
 
     const resumeHandler = () => {
-      if (this.enabled) {
+      this._isBackgrounded = false;
+      this._startModalObserver();
+      if (this.enabled && this.unlocked) {
         this.unlockAudioContext();
       }
     };
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden || document.visibilityState === 'hidden') {
-        suspendHandler();
-      } else {
-        resumeHandler();
-      }
-    });
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden || document.visibilityState === 'hidden') {
+          suspendHandler();
+        } else {
+          resumeHandler();
+        }
+      });
+    }
 
     window.addEventListener('ds:visibility-change', (e) => {
       if (e.detail?.hidden) {
@@ -150,31 +201,403 @@ class SoundEngine {
   }
 
   /**
-   * Unlocks the Web Audio AudioContext upon genuine user interaction.
-   * Plays a 1-sample silent buffer to unlock the mobile audio hardware pipeline on iOS/Android.
+   * Checks whether the document is currently hidden or app is backgrounded.
+   * @private
+   * @returns {boolean}
    */
-  unlockAudioContext() {
-    const ctx = this._ensureContext();
-    if (!ctx) return;
+  _isHidden() {
+    if (this._isBackgrounded) return true;
+    return typeof document !== 'undefined' && (document.hidden || document.visibilityState === 'hidden');
+  }
 
-    if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-      ctx.resume().catch(() => {});
-    }
-
-    // Play 1-sample silent buffer to prime mobile OS mixer pipeline
+  /**
+   * Synchronizes mute state from localStorage across tabs.
+   * @private
+   */
+  _syncEnabledFromStorage() {
+    if (typeof window === 'undefined' || !window.localStorage) return;
     try {
-      const silentBuf = ctx.createBuffer(1, 1, 22050);
-      const src = ctx.createBufferSource();
-      src.buffer = silentBuf;
-      src.connect(ctx.destination);
-      src.start(0);
-      src.onended = () => {
-        try { src.disconnect(); } catch (_) {}
-      };
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      const nextEnabled = stored === null ? true : stored === 'true';
+      if (nextEnabled !== this.enabled) {
+        this.enabled = nextEnabled;
+        this._updateMasterGain();
+        if (!this.enabled) {
+          this._pendingCue = null;
+          this.suspendNow();
+        }
+        window.dispatchEvent(new CustomEvent('ds:sound-state-change', { detail: { enabled: this.enabled } }));
+        window.dispatchEvent(new CustomEvent('ds:sound-change', { detail: { enabled: this.enabled, muted: !this.enabled } }));
+      }
     } catch (_) {}
+  }
+
+  /**
+   * Synchronizes master volume from localStorage across tabs.
+   * @private
+   */
+  _syncVolumeFromStorage() {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    try {
+      const storedVol = parseFloat(window.localStorage.getItem(STORAGE_KEY_VOLUME) || '1.0');
+      if (!isNaN(storedVol) && storedVol >= 0) {
+        const clamped = Math.max(0.0, Math.min(2.5, storedVol));
+        if (clamped !== this.volume) {
+          this.volume = clamped;
+          this._updateMasterGain();
+          window.dispatchEvent(new CustomEvent('ds:sound-volume-change', {
+            detail: { volume: this.volume, percent: Math.round(this.volume * 100) }
+          }));
+        }
+      }
+    } catch (_) {}
+  }
+
+  /**
+   * Synchronizes per-cue gain multipliers from localStorage across tabs.
+   * @private
+   */
+  _syncCueGainsFromStorage() {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    try {
+      const storedCueGains = window.localStorage.getItem(STORAGE_KEY_CUE_GAINS);
+      const parsed = storedCueGains ? JSON.parse(storedCueGains) : {};
+      if (parsed && typeof parsed === 'object') {
+        this.cueGains = parsed;
+        if (this.cueGainNodes && this.ctx) {
+          Object.keys(this.cueGainNodes).forEach((norm) => {
+            const val = this.getCueGain(norm);
+            try {
+              this.cueGainNodes[norm].gain.setValueAtTime(val, this.ctx.currentTime);
+            } catch (_) {
+              this.cueGainNodes[norm].gain.value = val;
+            }
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  /**
+   * Queues a single latest cue to replay once AudioContext finishes resuming (bounded TTL).
+   * @private
+   * @param {Function} fn
+   */
+  _queuePendingCue(fn) {
+    if (typeof fn !== 'function') return;
+    this._pendingCue = { fn, queuedAt: Date.now() };
+  }
+
+  /**
+   * Executes queued cue if still fresh, enabled, foregrounded, and AudioContext is running.
+   * @private
+   */
+  _flushPendingCue() {
+    const pending = this._pendingCue;
+    if (!pending) return;
+    this._pendingCue = null;
+
+    if (!this.enabled || this._isHidden()) return;
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    if (Date.now() - pending.queuedAt > PENDING_CUE_TTL_MS) return;
+
+    try {
+      pending.fn();
+    } catch (_) {}
+  }
+
+  /**
+   * Deduplicated async resume of a suspended/interrupted AudioContext.
+   * Flushes any pending queued cue immediately upon entering 'running' state.
+   * @private
+   * @param {AudioContext} ctx
+   * @returns {Promise<void>|null}
+   */
+  _resumeContext(ctx) {
+    if (!ctx || typeof ctx.resume !== 'function') return null;
+    if (this._resumePromise) return this._resumePromise;
+
+    try {
+      const p = ctx.resume();
+      if (p && typeof p.then === 'function') {
+        this._resumePromise = p
+          .then(() => {
+            this._resumePromise = null;
+            if (ctx.state === 'running') {
+              this.unlocked = true;
+              this._flushPendingCue();
+            }
+          })
+          .catch(() => {
+            this._resumePromise = null;
+          });
+        return this._resumePromise;
+      }
+    } catch (_) {
+      this._resumePromise = null;
+    }
 
     if (ctx.state === 'running') {
       this.unlocked = true;
+      this._flushPendingCue();
+    }
+    return null;
+  }
+
+  /**
+   * Records diagnostic metadata for the most recently emitted cue.
+   * @private
+   * @param {string} cueName
+   */
+  _recordCue(cueName) {
+    this._lastCueName = cueName;
+    this._cueCount = (this._cueCount || 0) + 1;
+  }
+
+  /**
+   * Binds idempotent global event delegation for tactile UI clicks, tab ticks,
+   * theme chimes fallback, and event-driven modal open/close swooshes.
+   * Zero polling loops; MutationObserver suspends on backgrounded/hidden states (KI-FIX-023).
+   * @private
+   */
+  _bindGlobalUiSfx() {
+    if (this._globalUiBound || typeof window === 'undefined') return;
+    this._globalUiBound = true;
+
+    const clickTarget = (typeof document !== 'undefined' && typeof document.addEventListener === 'function')
+      ? document
+      : window;
+
+    // Bubble phase so explicit element handlers (playCardClick, playToggle, etc.) always run FIRST
+    // and stamp _lastExplicitCueTime to prevent any double-fire.
+    clickTarget.addEventListener('click', (e) => {
+      if (!this.enabled || this._isHidden()) return;
+      if (e && typeof e.button === 'number' && e.button > 0) return;
+
+      const target = e?.target;
+      if (!target || typeof target.closest !== 'function') return;
+      if (target.closest(SKIP_CLICK_SELECTOR)) return;
+
+      const nowMs = Date.now();
+      if (this._lastExplicitCueTime > 0 && nowMs >= this._lastExplicitCueTime && (nowMs - this._lastExplicitCueTime < GLOBAL_COOLDOWN_MS)) {
+        return;
+      }
+
+      this._hasUserInteracted = true;
+
+      // 1. Subtle tab ticks (.filter-pill, [role="tab"], .stitch-tab)
+      const tab = target.closest(TAB_SELECTOR);
+      if (tab) {
+        if (tab.disabled || tab.getAttribute?.('aria-disabled') === 'true') return;
+        this.playTabTick();
+        return;
+      }
+
+      // 2. Fallback for tool cards without explicit click listener
+      const card = target.closest('.tool-card');
+      if (card) {
+        if (card.disabled || card.getAttribute?.('aria-disabled') === 'true') return;
+        const toolId = typeof card.getAttribute === 'function' ? card.getAttribute('data-tool-id') : null;
+        this.playCardClick(toolId);
+        return;
+      }
+
+      // 3. Tactile clicks on buttons, links, interactive controls
+      const interactive = target.closest(CLICK_SELECTOR);
+      if (interactive) {
+        if (interactive.disabled || interactive.getAttribute?.('aria-disabled') === 'true') return;
+        this.playClick();
+      }
+    }, false);
+
+    // Theme switch fallback guard (explicit playThemeSwitch stamps _lastThemeCueTime to avoid double-fire)
+    window.addEventListener('ds-theme-change', (e) => {
+      if (!this.enabled || this._isHidden()) return;
+      if (!this._hasUserInteracted && (Date.now() - this._bootTime < 500)) return;
+      const nowMs = Date.now();
+      if (this._lastThemeCueTime > 0 && nowMs >= this._lastThemeCueTime && (nowMs - this._lastThemeCueTime < THEME_COOLDOWN_MS)) {
+        return;
+      }
+      const isDark = typeof e?.detail?.isDark === 'boolean' ? e.detail.isDark : e?.detail?.theme === 'dark';
+      this.playThemeSwitch(isDark);
+    });
+
+    // Event-driven modal open/close swooshes (zero setInterval)
+    this._startModalObserver();
+  }
+
+  /**
+   * Returns true if the element matches a known modal/dialog overlay root.
+   * @private
+   * @param {any} el
+   * @returns {boolean}
+   */
+  _isModalElement(el) {
+    return Boolean(el && el.nodeType === 1 && typeof el.matches === 'function' && el.matches(MODAL_SELECTOR));
+  }
+
+  /**
+   * Returns true if the modal element is currently visible in the DOM.
+   * @private
+   * @param {any} el
+   * @returns {boolean}
+   */
+  _isModalVisible(el) {
+    if (!el || el.isConnected === false) return false;
+    if (el.hidden === true) return false;
+    if (typeof el.getAttribute === 'function' && el.getAttribute('aria-hidden') === 'true') return false;
+    if (el.classList && typeof el.classList.contains === 'function' && el.classList.contains('hidden')) return false;
+    if (el.tagName === 'DIALOG') {
+      return Boolean(el.open || (typeof el.hasAttribute === 'function' && el.hasAttribute('open')));
+    }
+    return true;
+  }
+
+  /**
+   * Evaluates visibility transition for a modal root element and plays open/close swoosh.
+   * @private
+   * @param {any} el
+   * @param {boolean} [isRemoved=false]
+   * @param {boolean} [silent=false]
+   */
+  _checkModalNode(el, isRemoved = false, silent = false) {
+    if (!this._openModals || !this._isModalElement(el)) return;
+    // Ignore nested modal elements inside another modal root
+    if (el.parentElement && typeof el.parentElement.closest === 'function' && el.parentElement.closest(MODAL_SELECTOR)) {
+      return;
+    }
+
+    const wasOpen = this._openModals.has(el);
+    const nowOpen = !isRemoved && this._isModalVisible(el);
+
+    if (!wasOpen && nowOpen) {
+      this._openModals.add(el);
+      if (!silent && this.enabled && !this._isHidden()) {
+        this.playModalOpen();
+      }
+    } else if (wasOpen && !nowOpen) {
+      this._openModals.delete(el);
+      if (!silent && this.enabled && !this._isHidden()) {
+        this.playModalClose();
+      }
+    }
+  }
+
+  /**
+   * Collects matching modal roots from a mutated node (itself + descendants).
+   * @private
+   * @param {any} node
+   * @param {boolean} isRemoved
+   */
+  _scanModalSubtree(node, isRemoved = false) {
+    if (!node || node.nodeType !== 1) return;
+    if (this._isModalElement(node)) {
+      this._checkModalNode(node, isRemoved);
+      return;
+    }
+    if (typeof node.querySelectorAll === 'function') {
+      const matches = node.querySelectorAll(MODAL_SELECTOR);
+      for (let i = 0; i < matches.length; i++) {
+        this._checkModalNode(matches[i], isRemoved);
+      }
+    }
+  }
+
+  /**
+   * Starts the event-driven MutationObserver watching modal/dialog open & close transitions.
+   * @private
+   */
+  _startModalObserver() {
+    if (this._modalObserver || this._isHidden()) return;
+    if (typeof MutationObserver !== 'function') return;
+    if (typeof document === 'undefined' || !document.body) return;
+
+    // Seed any currently open modals silently so boot doesn't emit a phantom swoosh
+    if (this._openModals && typeof document.body.querySelectorAll === 'function') {
+      const existing = document.body.querySelectorAll(MODAL_SELECTOR);
+      for (let i = 0; i < existing.length; i++) {
+        this._checkModalNode(existing[i], false, true);
+      }
+    }
+
+    try {
+      this._modalObserver = new MutationObserver((mutations) => {
+        if (!mutations || mutations.length === 0) return;
+        for (let i = 0; i < mutations.length; i++) {
+          const m = mutations[i];
+          if (m.type === 'childList') {
+            if (m.addedNodes) {
+              for (let j = 0; j < m.addedNodes.length; j++) {
+                this._scanModalSubtree(m.addedNodes[j], false);
+              }
+            }
+            if (m.removedNodes) {
+              for (let j = 0; j < m.removedNodes.length; j++) {
+                this._scanModalSubtree(m.removedNodes[j], true);
+              }
+            }
+          } else if (m.type === 'attributes' && m.target) {
+            this._checkModalNode(m.target, false);
+          }
+        }
+      });
+
+      this._modalObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'hidden', 'aria-hidden', 'open']
+      });
+    } catch (_) {
+      this._modalObserver = null;
+    }
+  }
+
+  /**
+   * Disconnects the modal MutationObserver cleanly when backgrounded or suspended (KI-FIX-023).
+   * @private
+   */
+  _stopModalObserver() {
+    if (this._modalObserver) {
+      try { this._modalObserver.disconnect(); } catch (_) {}
+      this._modalObserver = null;
+    }
+  }
+
+  /**
+   * Unlocks the Web Audio AudioContext upon genuine user interaction.
+   * Plays a 1-sample silent buffer to unlock the mobile audio hardware pipeline on iOS/Android
+   * and flushes any queued pending cue once resume() resolves.
+   */
+  unlockAudioContext() {
+    this._hasUserInteracted = true;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+
+    const needsPrime = !this._silentPrimed || ctx.state !== 'running';
+
+    if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+      this._resumeContext(ctx);
+    }
+
+    // Play 1-sample silent buffer once to prime mobile OS mixer pipeline
+    if (needsPrime) {
+      try {
+        const silentBuf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = silentBuf;
+        src.connect(ctx.destination);
+        src.start(0);
+        src.onended = () => {
+          try { src.disconnect(); } catch (_) {}
+        };
+        this._silentPrimed = true;
+      } catch (_) {}
+    }
+
+    if (ctx.state === 'running') {
+      this.unlocked = true;
+      this._flushPendingCue();
     }
   }
 
@@ -275,6 +698,7 @@ class SoundEngine {
       clearTimeout(this.idleTimer);
       this.idleTimer = null;
     }
+    this._pendingCue = null;
     if (this.ctx && this.ctx.state === 'running') {
       try {
         this.ctx.suspend().catch(() => {});
@@ -284,20 +708,27 @@ class SoundEngine {
 
   /**
    * Resumes AudioContext safely if needed before playing a scheduled sound.
+   * If AudioContext is suspended/interrupted, queues the cue with a short TTL
+   * so it fires cleanly once resume() resolves instead of being silently dropped.
    * @private
+   * @param {Function|null} [replayFn=null]
    * @returns {AudioContext|null}
    */
-  _prepareForPlayback() {
+  _prepareForPlayback(replayFn = null) {
     if (!this.enabled) return null;
-    if (typeof document !== 'undefined' && (document.hidden || document.visibilityState === 'hidden')) {
+    if (this._isHidden()) {
       return null;
     }
 
     const ctx = this._ensureContext();
     if (!ctx) return null;
 
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+    if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+      if (typeof replayFn === 'function') {
+        this._queuePendingCue(replayFn);
+      }
+      this._resumeContext(ctx);
+      return null;
     }
     return ctx;
   }
@@ -333,12 +764,25 @@ class SoundEngine {
         window.localStorage.setItem(STORAGE_KEY, String(this.enabled));
       } catch (_) {}
     }
+    this._updateMasterGain();
     if (muted) {
+      this._pendingCue = null;
       this.suspendNow();
     }
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('ds:sound-state-change', { detail: { enabled: this.enabled } }));
+      window.dispatchEvent(new CustomEvent('ds:sound-change', { detail: { enabled: this.enabled, muted: !this.enabled } }));
     }
+  }
+
+  /**
+   * Sets enabled state (inverse of setMuted) and persists to localStorage.
+   * @param {boolean} enabled
+   * @returns {boolean}
+   */
+  setEnabled(enabled) {
+    this.setMuted(!enabled);
+    return this.enabled;
   }
 
   /**
@@ -348,6 +792,14 @@ class SoundEngine {
   toggleMute() {
     this.setMuted(this.enabled);
     return this.enabled;
+  }
+
+  /**
+   * Alias for toggleMute()
+   * @returns {boolean}
+   */
+  toggle() {
+    return this.toggleMute();
   }
 
   // =========================================================================
@@ -545,13 +997,15 @@ class SoundEngine {
       volumePercent: Math.round(this.volume * 100),
       isMobile: this._isMobileDevice(),
       hasCompressor: Boolean(this.compressor),
-      cueGains: this.getAllCueGains()
+      cueGains: this.getAllCueGains(),
+      cueCount: this._cueCount || 0,
+      lastCue: this._lastCueName || null
     };
   }
 
   /**
    * Plays a requested sound cue immediately for real-time volume adjustment preview.
-   * @param {'jobComplete'|'start'|'notification'|'error'|'warning'|'toggle'} [cue='jobComplete']
+   * @param {string} [cue='jobComplete']
    */
   testSound(cue = 'jobComplete') {
     switch (cue) {
@@ -567,6 +1021,19 @@ class SoundEngine {
         break;
       case 'warning':
         this.playWarning();
+        break;
+      case 'uiClick':
+        this.playClick();
+        break;
+      case 'tabTick':
+      case 'tab':
+        this.playTabTick();
+        break;
+      case 'modalOpen':
+        this.playModalOpen();
+        break;
+      case 'modalClose':
+        this.playModalClose();
         break;
       case 'click':
       case 'toggle':
@@ -638,8 +1105,10 @@ class SoundEngine {
    * Layered sine + soft octave triangle harmonics with a 650ms silky tail.
    */
   playJobComplete() {
-    const ctx = this._prepareForPlayback();
+    this._lastExplicitCueTime = Date.now();
+    const ctx = this._prepareForPlayback(() => this.playJobComplete());
     if (!ctx) return;
+    this._recordCue('jobComplete');
 
     const now = ctx.currentTime;
     const notes = [
@@ -739,11 +1208,13 @@ class SoundEngine {
    * 320Hz -> 580Hz pitch envelope over 75ms with subtle mobile haptic pulse.
    */
   playStart() {
-    const ctx = this._prepareForPlayback();
+    this._lastExplicitCueTime = Date.now();
+    const ctx = this._prepareForPlayback(() => this.playStart());
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       try { navigator.vibrate(10); } catch (_) {}
     }
     if (!ctx) return;
+    this._recordCue('start');
 
     const now = ctx.currentTime;
     const duration = 0.085;
@@ -787,8 +1258,10 @@ class SoundEngine {
    * A5 [880Hz] with a soft 440Hz warm undertone, 280ms decay.
    */
   playNotification() {
-    const ctx = this._prepareForPlayback();
+    this._lastExplicitCueTime = Date.now();
+    const ctx = this._prepareForPlayback(() => this.playNotification());
     if (!ctx) return;
+    this._recordCue('notification');
 
     const now = ctx.currentTime;
     const duration = 0.280;
@@ -839,8 +1312,10 @@ class SoundEngine {
    * 220Hz -> 174.61Hz [F3], warm triangle wave filtered at 900Hz, 220ms.
    */
   playError() {
-    const ctx = this._prepareForPlayback();
+    this._lastExplicitCueTime = Date.now();
+    const ctx = this._prepareForPlayback(() => this.playError());
     if (!ctx) return;
+    this._recordCue('error');
 
     const now = ctx.currentTime;
     const totalDuration = 0.220;
@@ -904,8 +1379,10 @@ class SoundEngine {
    * Warm, subtle descending interval (349.23Hz F4 -> 293.66Hz D4, 180ms).
    */
   playWarning() {
-    const ctx = this._prepareForPlayback();
+    this._lastExplicitCueTime = Date.now();
+    const ctx = this._prepareForPlayback(() => this.playWarning());
     if (!ctx) return;
+    this._recordCue('warning');
 
     const now = ctx.currentTime;
     const duration = 0.180;
@@ -942,15 +1419,19 @@ class SoundEngine {
    * 12ms filtered sine impulse at 1100Hz at 0.18 gain.
    * Debounced with 60ms acoustic cooldown to prevent double-click / double-trigger artifacts.
    */
-  playToggle() {
+  playToggle(options = {}) {
+    if (!this.enabled) return;
     const nowMs = Date.now();
-    if (this._lastToggleTime > 0 && nowMs >= this._lastToggleTime && (nowMs - this._lastToggleTime < 60)) {
+    const isReplay = Boolean(options && options.isReplay);
+    if (!isReplay && this._lastToggleTime > 0 && nowMs >= this._lastToggleTime && (nowMs - this._lastToggleTime < 60)) {
       return;
     }
     this._lastToggleTime = nowMs;
+    this._lastExplicitCueTime = nowMs;
 
-    const ctx = this._prepareForPlayback();
+    const ctx = this._prepareForPlayback(() => this.playToggle({ isReplay: true }));
     if (!ctx) return;
+    this._recordCue('toggle');
 
     const now = ctx.currentTime;
     const duration = 0.012;
@@ -994,6 +1475,192 @@ class SoundEngine {
     this.playToggle();
   }
 
+  /**
+   * Subtle tactile click for general buttons, links, and interactive controls.
+   * Soft rounded sine impulse (920Hz -> 680Hz over 10ms, gain: 0.11).
+   * @param {{isReplay?: boolean}} [options]
+   */
+  playClick(options = {}) {
+    if (!this.enabled) return;
+    const nowMs = Date.now();
+    const isReplay = Boolean(options && options.isReplay);
+    if (!isReplay && this._lastUiClickTime > 0 && nowMs >= this._lastUiClickTime && (nowMs - this._lastUiClickTime < 60)) {
+      return;
+    }
+    this._lastUiClickTime = nowMs;
+
+    const ctx = this._prepareForPlayback(() => this.playClick({ isReplay: true }));
+    if (!ctx) return;
+    this._recordCue('click');
+
+    const now = ctx.currentTime;
+    const duration = 0.010;
+    const stopTime = now + duration;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+    gain.connect(this._getCueDestination('toggle') || this.masterGain);
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(920, now);
+    osc.frequency.exponentialRampToValueAtTime(680, stopTime);
+    osc.connect(gain);
+
+    osc.start(now);
+    osc.stop(stopTime);
+
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        gain.disconnect();
+      } catch (_) {}
+    };
+
+    this._scheduleIdleSuspend(duration);
+  }
+
+  /**
+   * Subtle Apple-style picker tick for category pills, sidebar tabs, and [role="tab"].
+   * Crisp damped wood/glass tick (1320Hz -> 980Hz over 14ms, gain: 0.14).
+   * @param {{isReplay?: boolean}} [options]
+   */
+  playTabTick(options = {}) {
+    if (!this.enabled) return;
+    const nowMs = Date.now();
+    const isReplay = Boolean(options && options.isReplay);
+    if (!isReplay && this._lastTabTickTime > 0 && nowMs >= this._lastTabTickTime && (nowMs - this._lastTabTickTime < 60)) {
+      return;
+    }
+    this._lastTabTickTime = nowMs;
+
+    const ctx = this._prepareForPlayback(() => this.playTabTick({ isReplay: true }));
+    if (!ctx) return;
+    this._recordCue('tabTick');
+
+    const now = ctx.currentTime;
+    const duration = 0.014;
+    const stopTime = now + duration;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+    gain.connect(this._getCueDestination('toggle') || this.masterGain);
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1320, now);
+    osc.frequency.exponentialRampToValueAtTime(980, stopTime);
+    osc.connect(gain);
+
+    osc.start(now);
+    osc.stop(stopTime);
+
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        gain.disconnect();
+      } catch (_) {}
+    };
+
+    this._scheduleIdleSuspend(duration);
+  }
+
+  /**
+   * Gentle airy upward glass swoosh played when a modal/dialog opens.
+   * @param {{isReplay?: boolean}} [options]
+   */
+  playModalOpen(options = {}) {
+    if (!this.enabled) return;
+    const nowMs = Date.now();
+    const isReplay = Boolean(options && options.isReplay);
+    if (!isReplay && this._lastModalOpenTime > 0 && nowMs >= this._lastModalOpenTime && (nowMs - this._lastModalOpenTime < MODAL_COOLDOWN_MS)) {
+      return;
+    }
+    this._lastModalOpenTime = nowMs;
+
+    const ctx = this._prepareForPlayback(() => this.playModalOpen({ isReplay: true }));
+    if (!ctx) return;
+    this._recordCue('modalOpen');
+
+    const now = ctx.currentTime;
+    const duration = 0.120;
+    const stopTime = now + duration;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+    gain.connect(this._getCueDestination('toggle') || this.masterGain);
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(280, now);
+    osc.frequency.exponentialRampToValueAtTime(520, stopTime);
+    osc.connect(gain);
+
+    osc.start(now);
+    osc.stop(stopTime);
+
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        gain.disconnect();
+      } catch (_) {}
+    };
+
+    this._scheduleIdleSuspend(duration);
+  }
+
+  /**
+   * Gentle airy downward glass swoosh played when a modal/dialog closes.
+   * @param {{isReplay?: boolean}} [options]
+   */
+  playModalClose(options = {}) {
+    if (!this.enabled) return;
+    const nowMs = Date.now();
+    const isReplay = Boolean(options && options.isReplay);
+    if (!isReplay && this._lastModalCloseTime > 0 && nowMs >= this._lastModalCloseTime && (nowMs - this._lastModalCloseTime < MODAL_COOLDOWN_MS)) {
+      return;
+    }
+    this._lastModalCloseTime = nowMs;
+
+    const ctx = this._prepareForPlayback(() => this.playModalClose({ isReplay: true }));
+    if (!ctx) return;
+    this._recordCue('modalClose');
+
+    const now = ctx.currentTime;
+    const duration = 0.100;
+    const stopTime = now + duration;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.10, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+    gain.connect(this._getCueDestination('toggle') || this.masterGain);
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(460, now);
+    osc.frequency.exponentialRampToValueAtTime(240, stopTime);
+    osc.connect(gain);
+
+    osc.start(now);
+    osc.stop(stopTime);
+
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        gain.disconnect();
+      } catch (_) {}
+    };
+
+    this._scheduleIdleSuspend(duration);
+  }
+
   // =========================================================================
   // Deletion & Purge Cues (Tactile Discard & Sweeping Clean-Slate)
   // =========================================================================
@@ -1007,11 +1674,13 @@ class SoundEngine {
    * 4. Subtle mobile haptic pulse (10ms).
    */
   playDelete() {
-    const ctx = this._prepareForPlayback();
+    this._lastExplicitCueTime = Date.now();
+    const ctx = this._prepareForPlayback(() => this.playDelete());
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       try { navigator.vibrate(10); } catch (_) {}
     }
     if (!ctx) return;
+    this._recordCue('delete');
 
     const now = ctx.currentTime;
     const duration = 0.130;
@@ -1088,11 +1757,13 @@ class SoundEngine {
    * 5. Dual mobile haptic vibration pulse ([15, 30, 25]).
    */
   playDeleteAll() {
-    const ctx = this._prepareForPlayback();
+    this._lastExplicitCueTime = Date.now();
+    const ctx = this._prepareForPlayback(() => this.playDeleteAll());
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       try { navigator.vibrate([15, 30, 25]); } catch (_) {}
     }
     if (!ctx) return;
+    this._recordCue('deleteAll');
 
     const now = ctx.currentTime;
     const duration = 0.320;
@@ -1201,8 +1872,12 @@ class SoundEngine {
    * Pure airy sine with bright crystalline harmonics and silk 240ms decay.
    */
   playThemeToLight() {
-    const ctx = this._prepareForPlayback();
+    const nowMs = Date.now();
+    this._lastThemeCueTime = nowMs;
+    this._lastExplicitCueTime = nowMs;
+    const ctx = this._prepareForPlayback(() => this.playThemeToLight());
     if (!ctx) return;
+    this._recordCue('themeLight');
 
     const now = ctx.currentTime;
     const duration = 0.240;
@@ -1260,8 +1935,12 @@ class SoundEngine {
    * Warm triangle wave with cozy acoustic damping over 280ms.
    */
   playThemeToDark() {
-    const ctx = this._prepareForPlayback();
+    const nowMs = Date.now();
+    this._lastThemeCueTime = nowMs;
+    this._lastExplicitCueTime = nowMs;
+    const ctx = this._prepareForPlayback(() => this.playThemeToDark());
     if (!ctx) return;
+    this._recordCue('themeDark');
 
     const now = ctx.currentTime;
     const duration = 0.280;
@@ -1332,8 +2011,10 @@ class SoundEngine {
    * 4. Silky Ethereal Shimmer: F#6 [1479.98Hz] (+240ms) with airy overtone and 720ms silk decay.
    */
   playAppUpdate() {
-    const ctx = this._prepareForPlayback();
+    this._lastExplicitCueTime = Date.now();
+    const ctx = this._prepareForPlayback(() => this.playAppUpdate());
     if (!ctx) return;
+    this._recordCue('appUpdate');
 
     const now = ctx.currentTime;
     const duration = 0.720;
@@ -1470,6 +2151,7 @@ class SoundEngine {
    */
   playCardClick(toolId) {
     if (!this.isEnabled()) return;
+    this._lastExplicitCueTime = Date.now();
     if (toolId === 'studocu-dl' || toolId === 'studocu') {
       this.playCardUrStudocu();
     } else if (toolId === 'scribd-archiver' || toolId === 'scribd') {
@@ -1489,8 +2171,10 @@ class SoundEngine {
    * 5. Resonant dynamic lowpass filter sweeping 1200Hz -> 4200Hz -> 2800Hz (Q: 1.4).
    */
   playCardUrStudocu() {
-    const ctx = this._prepareForPlayback();
+    this._lastExplicitCueTime = Date.now();
+    const ctx = this._prepareForPlayback(() => this.playCardUrStudocu());
     if (!ctx) return;
+    this._recordCue('urStudocu');
 
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -1622,8 +2306,10 @@ class SoundEngine {
    * 6. Warm solar lowpass filter sweeping 700Hz -> 3200Hz -> 2200Hz (Q: 1.0).
    */
   playCardUrScribd() {
-    const ctx = this._prepareForPlayback();
+    this._lastExplicitCueTime = Date.now();
+    const ctx = this._prepareForPlayback(() => this.playCardUrScribd());
     if (!ctx) return;
+    this._recordCue('urScribd');
 
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -1755,8 +2441,10 @@ class SoundEngine {
    * 6. Zero harsh sawtooth buzz — 100% warm organic light harmonics.
    */
   playCardSovereignBlade() {
-    const ctx = this._prepareForPlayback();
+    this._lastExplicitCueTime = Date.now();
+    const ctx = this._prepareForPlayback(() => this.playCardSovereignBlade());
     if (!ctx) return;
+    this._recordCue('sovereignBlade');
 
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
